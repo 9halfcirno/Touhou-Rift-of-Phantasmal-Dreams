@@ -10,6 +10,7 @@ import { Config } from '../configs/Config.js';
 import { THID } from '../protocol/THID.js';
 import type { GameMapDefinition } from '../core/types.js';
 import { type Game } from '@/core/Game.js';
+import { BroadcastTarget } from '@/broadcast/index.js';
 
 /**
  * 游戏地图基类
@@ -19,7 +20,7 @@ import { type Game } from '@/core/Game.js';
  *
  * 迁移自 code/game_map/game_map.js
  */
-export class GameMap {
+export class GameMap extends BroadcastTarget {
   /** 地图标识（thid） */
   readonly id: string;
 
@@ -68,6 +69,7 @@ export class GameMap {
   }
 
   constructor(id: string) {
+    super();
     this.id = id;
     this.three = {} as any;
     this.three.group = new THREE.Group()
@@ -109,19 +111,19 @@ export class GameMap {
 
   addObject(obj: GameObject): void {
     if (obj.three.destory) return;
-    if (obj.inMap && obj.inMap !== this) {
-      (obj.inMap as GameMap).removeObject(obj);
+    if (obj.map && obj.map !== this) {
+      (obj.map as GameMap).removeObject(obj);
     }
 
     this._threeManager.add(obj.three.object3d!);
-    obj.inMap = this;
+    obj.map = this;
     this.objects.set(obj.uuid, obj);
   }
 
   removeObject(obj: GameObject): void {
     this._threeManager.remove(obj.three.object3d!);
     this.objects.delete(obj.uuid);
-    obj.inMap = null;
+    obj.map = null;
   }
 
   clearObjects(): void {
@@ -132,8 +134,8 @@ export class GameMap {
   // ─── 实体管理 ─────────────────────────────────
 
   addEntity(ent: Entity): void {
-    if (ent.inMap && ent.inMap !== this) {
-      (ent.inMap as GameMap).removeEntity(ent);
+    if (ent.map && ent.map !== this) {
+      (ent.map as GameMap).removeEntity(ent);
     }
     this.entityManager.addEntity(ent);
 

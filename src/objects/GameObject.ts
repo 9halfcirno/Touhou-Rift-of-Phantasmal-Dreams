@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Position, Vector2 } from '../math/Position.ts';
-import { Config } from '../configs/Config.ts';
 import { uuid } from '@/utils/uuid.ts';
 import { type GameMap } from '@/map/index.ts';
+import { BroadcastTarget } from '@/broadcast/index.ts';
 
 /**
  * 游戏对象基类
@@ -12,7 +12,7 @@ import { type GameMap } from '@/map/index.ts';
  *
  * 迁移自 code/game_object/game_object.js
  */
-export class GameObject extends EventTarget {
+export class GameObject extends BroadcastTarget {
 	// ─── Three.js ─────────────────────────────────
 
 	readonly three: {
@@ -29,6 +29,7 @@ export class GameObject extends EventTarget {
 
 	/** 上一帧坐标（用于插值） */
 	protected _orginPos: Position;
+	private _map: GameMap | null = null;
 
 	clearTweenPos() {
 		this._orginPos.copy(this.position)
@@ -51,7 +52,14 @@ export class GameObject extends EventTarget {
 
 
 	/** 所在 GameMap（由 GameMap.addObject 设置） */
-	inMap: GameMap | null = null;
+	get map(): GameMap | null {
+		return this._map;
+	};
+
+	set map(value: GameMap | null) {
+		this._map = value;
+		this.parent = value;
+	}
 
 	// ─── 构造函数 ─────────────────────────────────
 
@@ -148,8 +156,8 @@ export class GameObject extends EventTarget {
 		}
 
 		// 从地图中移除
-		if (this.inMap && typeof (this.inMap as GameMap).removeObject === 'function') {
-			(this.inMap as GameMap).removeObject(this);
+		if (this.map && typeof (this.map as GameMap).removeObject === 'function') {
+			(this.map as GameMap).removeObject(this);
 		}
 		this.three.object3d?.removeFromParent(); // 确保彻底从场景中移除
 
