@@ -77,6 +77,15 @@ async function init() {
 	game.scene.addGameMap(mainMap);
 	game.scene.addGameMap(sebMap);
 
+	mainMap.before('th:map_out', (b) => {
+		console.log('mainMap before switchOut');
+		b.cancel();
+	});
+
+	mainMap.after('th:map_out', (b) => {
+		console.log('mainMap after switchOut');
+	});
+
 	// 3. 加载纹理
 	await TH.TextureLoader.load('th:texture=entity.reimu');
 	await TH.TextureLoader.load('th:texture=bullet.小玉');

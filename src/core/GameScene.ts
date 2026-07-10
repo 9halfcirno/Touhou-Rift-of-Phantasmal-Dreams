@@ -7,6 +7,7 @@ import { GameCamera } from '@/objects/GameCamera.js';
 import { GameSceneRenderer } from '@/graphics/GameSceneRenderer.js';
 import { BloomPass, FilmPass, UnrealBloomPass } from 'three/examples/jsm/Addons.js';
 import { HelixCurve } from 'three/examples/jsm/curves/CurveExtras.js';
+import { Broadcast } from '@/broadcast/index.js';
 
 /**
  * 游戏场景（Three.js 渲染管理层）
@@ -238,11 +239,35 @@ export class GameScene {
 		if (map.three.destory) {
 			throw new Error(`无法切换为一个已经被销毁的GameMap`)
 		};
+		let inB = new Broadcast('th:map_in', {
+			target: map,
+			data: {
+			
+			},
+			cancelable: true,
+		})
+		let outB = new Broadcast('th:map_out', {
+			target: this.currentMap,
+			cancelable: true,
+		})
+		map.broadcast(inB, 'before');
+		this.currentMap?.broadcast(outB, 'before');
+		if (outB.canceled) {
+			console.warn(`[GameScene] 退出 GameMap "${this.currentMap?.id}" 被取消`);
+			return;
+		}
+		if (inB.canceled) {
+			console.warn(`[GameScene] 切换到 GameMap "${map.id}" 被取消`);
+			return;
+		};
 
 		this.currentMap?._exitScene();
-		this.currentMap = map;
 		map._enterScene();
-		this.updateCamera(map.camera, {aspect: this.camera.three.camera.aspect});
+		this.updateCamera(map.camera, { aspect: this.camera.three.camera.aspect });
+		map.broadcast(inB, 'after');
+		this.currentMap?.broadcast(outB, 'after');
+		this.currentMap = map;
+
 		// this.camera = map.camera || this.defaultCamera;
 	}
 
