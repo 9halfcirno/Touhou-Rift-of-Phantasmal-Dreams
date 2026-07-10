@@ -19,7 +19,7 @@ import { GameObject } from '@/objects/GameObject.js';
  */
 export class Entity extends GameObject2D {
   /** 实体定义标识（thid） */
-  readonly thid: string;
+  readonly id: string;
 
   /** 所属实体管理器 */
   manager: EntityManager | null;
@@ -77,7 +77,7 @@ export class Entity extends GameObject2D {
       position: params['position'] as Position | undefined,
     });
 
-    this.thid = thid;
+    this.id = thid;
     this.manager = manager;
 
     // spawnTime: 从 params 取 frame 字段

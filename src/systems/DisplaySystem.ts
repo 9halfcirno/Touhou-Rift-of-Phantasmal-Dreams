@@ -21,7 +21,7 @@ export class DisplaySystem extends System {
 			}
 
 			let { texture: tex, material: mat } = com!.data as DisplayData;
-			let oldTex = entity.texture!.thid;
+			let oldTex = entity.texture!.id;
 			if (tex !== oldTex) {
 				entity.texture = TextureLoader.get(tex) as Texture;
 			}

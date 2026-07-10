@@ -193,7 +193,13 @@ async function init() {
 	nineSpr.topHeight = 5;
 	nineSpr.bottomHeight = 5;
 	nineSpr.scale.set(10);
-	hudLayer.add(nineSpr);
+	let nineBtn = new Button(nineSpr);
+	nineBtn.onPress.connect(() => {
+		console.log("nine pressed!");
+	})
+	hudLayer.add(nineBtn.view!);
+	// hudLayer.add(nineSpr);
+	
 
 	// 7. 调试球（红色小球跟随鼠标）
 	const debugSphere = new THREE.Mesh(

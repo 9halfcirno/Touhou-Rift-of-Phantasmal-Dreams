@@ -36,12 +36,12 @@ mc:audio=bakabaka
 
 引擎对这两个类型均已实现自动推断, type可省略
 
-## 事件名
-**event**为类型为`event`的thid
+## 广播名
+**broadcast**为类型为`broadcast`的thid
 ```text
-<namespace>:event=<event_name>
+<namespace>:broadcast=<broadcast_name>
 ```
-为了避免命名冲突, 建议事件名要有足够的限定词
+为了避免命名冲突, 建议广播名要有足够的限定词
 
 ## 按键绑定
 **keybind**为以`key`或`mouse`开头的固定格式字符串

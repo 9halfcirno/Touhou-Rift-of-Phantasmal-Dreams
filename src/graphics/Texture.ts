@@ -14,7 +14,7 @@ export class Texture {
 	readonly uuid = uuid();
 	readonly three: { texture: THREE.Texture };
 
-	readonly thid;
+	readonly id;
 
 	/** 每单位像素数（默认 16） */
 	pixelsPerUnit: number;
@@ -38,7 +38,7 @@ export class Texture {
 
 		this.pixelsPerUnit =
 			(this.three.texture.userData?.pixelsPerUnit as number) || 16;
-		this.thid = this.three.texture.userData.thid;
+		this.id = this.three.texture.userData.thid;
 	}
 
 	/** 纹理宽度（像素） */
