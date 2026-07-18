@@ -15,7 +15,7 @@ export class Storage extends EventTarget {
 		super();
 	}
 
-	async init() {
+	async init(): Promise<boolean> {
 		let usable: ({ new(): StorageBackend; available(): boolean }) | null = null;
 		for (let b of backends) {
 			if (b.available() === true) {
@@ -23,15 +23,16 @@ export class Storage extends EventTarget {
 				break;
 			}
 		}
-		if (!usable) {
-			throw new Error("No available storage backend found.");
+		if (!usable) { // 一般来说你遇不到这个错误...
+			throw new Error("[Storage] No available storage backend found.");
 		}
 		this.backend = new usable();
+		return true;
 	}
 
 	private ensureBackend(): StorageBackend {
 		if (!this.backend) {
-			throw new Error("Storage backend is not initialized.");
+			throw new Error("[Storage.ensureBackend] Storage backend is not initialized.");
 		}
 		return this.backend;
 	}

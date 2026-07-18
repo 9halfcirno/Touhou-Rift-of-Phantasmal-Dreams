@@ -61,7 +61,7 @@ export class Setting {
 
 			this.kv = new Map(Object.entries(obj));
 		} catch (e) {
-			console.error("解析 setting.json 失败:", e);
+			console.error("[Setting] 解析 setting.json 失败:", e);
 		}
 	}
 

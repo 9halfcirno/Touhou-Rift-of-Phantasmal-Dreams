@@ -14,17 +14,19 @@ export class Component<D = any> {
   static register<C extends new (...args: any[]) => Component, D>(id: string, com: C, data?: D) {
     let thid = THID.parse(id);
     if (thid.type !== null && thid.type !== "component") {
-      throw new Error(`[Component] 注册的组件的thid类型必须为"component"或自动推断!`)
+      console.error(`[Component] 注册的组件的thid类型必须为"component"或自动推断!`)
+      return;
     }
 
     this._component.set(`${thid.namespace}:${thid.id}`, com); // 存放类构造器
   }
 
-  static create(id: string, data: unknown): Component {
+  static create(id: string, data: unknown): Component | null {
     let thid = THID.parse(id);
 
     if (thid.type !== null && thid.type !== "component") {
-      throw new Error(`[Component] 注册的组件的thid类型必须为"component"或自动推断!`)
+      console.error(`[Component] 注册的组件的thid类型必须为"component"或自动推断!`);
+      return null;
     }
     // get component class object
     let Com = this._component.get(`${thid.namespace}:${thid.id}`);

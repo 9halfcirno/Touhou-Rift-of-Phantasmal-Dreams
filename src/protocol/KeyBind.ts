@@ -9,7 +9,7 @@ const KeyBind = {
 	parse(k: string): KeyBindInfo {
 		const match = k.match(KEYBIND_REGEX);
 		if (!match) {
-			throw new Error(`无法解析的keybind: "${k}"`);
+			throw new Error(`[KeyBind.parse] 无法解析的keybind: "${k}"`);
 		}
 		return {
 			type: match[1] as "key" | "mouse",

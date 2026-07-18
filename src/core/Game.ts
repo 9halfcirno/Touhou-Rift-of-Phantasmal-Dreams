@@ -3,7 +3,6 @@ import { TickSystem } from './TickSystem.js';
 import { RenderSystem } from './RenderSystem.js';
 import { KeyboardInput } from '../input/KeyboardInput.js';
 import { MouseInput } from '../input/MouseInput.js';
-import { setRunPath } from '../graphics/TextureLoader.js';
 
 // 副作用：注册所有组件和系统
 import '../components/index.js';
@@ -47,9 +46,6 @@ export class Game {
 		height: number;
 		runPath: string;
 	}) {
-		// 注入运行路径
-		setRunPath(config.runPath);
-
 		this.domElement = document.createElement('div');
 		let domId = `THGame-${Date.now()}`;
 		this.domElement.id = domId;
@@ -106,7 +102,7 @@ export class Game {
 
 	run(): void {
 		if (!this._inited) {
-			throw new Error(`[Game] 尚未初始化, 请先调用 game.init()`)
+			throw new Error(`[Game:run] 尚未初始化, 请先调用 game.init()`)
 		}
 		this.startRender();
 		this.startTick();

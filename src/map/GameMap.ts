@@ -184,7 +184,7 @@ export class GameMap extends BroadcastTarget {
   }
 
   protected async _createSystems(): Promise<void> {
-    if (!this.definition) throw new Error('加载 system 前需要先加载地图数据');
+    if (!this.definition) throw new Error('[GameMap:_createSystem] 加载 system 前需要先加载地图数据');
 
     if (this.definition.systems) {
       for (const sId of this.definition.systems) {
@@ -194,6 +194,7 @@ export class GameMap extends BroadcastTarget {
           continue;
         }
         const inst = System.create(sId);
+        if (!inst) continue;
         this.systemManager.add(inst);
       }
     }

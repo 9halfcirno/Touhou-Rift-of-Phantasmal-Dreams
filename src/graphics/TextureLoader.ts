@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { THID } from '../protocol/THID.js';
 import { Texture } from './Texture.js';
-import type { RuntimeConfig } from '../core/types.js';
 
 /**
  * 纹理加载器
@@ -14,13 +13,6 @@ import type { RuntimeConfig } from '../core/types.js';
  * 注意：依赖全局 GAME_CONFIG.RUN_PATH，需要在 Game 初始化时注入。
  */
 
-/** 纹理加载器运行时上下文（由 Game 初始化时注入） */
-let _runPath = '';
-
-/** 设置运行时路径 */
-export function setRunPath(path: string): void {
-  _runPath = path;
-}
 
 export const TextureLoader = {
   /** thid/url → Texture 缓存池 */
@@ -37,11 +29,12 @@ export const TextureLoader = {
   _parseTextureUrl(thid: string): string | undefined {
     if (!thid) return undefined;
     const a = THID.parse(thid);
-    if (a.type !== 'texture') {
-      throw new Error(`[Texture] 错误的thid类型: ${thid}`);
+    if (a.type !== 'texture') { // 纹理本身不算重大错误, 直接返回错误纹理
+      console.error(`[Texture] 错误的thid类型: ${thid}`);
+      return `/assets/texture/error.png`
     }
     let url = a.id.replace(".", "/");
-    return `${_runPath}/assets/textures/${url}.png`;
+    return `/assets/textures/${url}.png`;
   },
 
   /**

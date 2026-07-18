@@ -237,13 +237,12 @@ export class GameScene {
 		if (map === this.currentMap) return;
 
 		if (map.three.destory) {
-			throw new Error(`无法切换为一个已经被销毁的GameMap`)
+			console.error(`[GameScene:switchToGameMap] 目标GameMap "${map.id}"已被销毁`)
+			return;
 		};
 		let inB = new Broadcast('th:map_in', {
 			target: map,
-			data: {
-			
-			},
+			data: {},
 			cancelable: true,
 		})
 		let outB = new Broadcast('th:map_out', {
@@ -273,7 +272,8 @@ export class GameScene {
 
 	removeGameMap(map: GameMap): void {
 		if (map === this.currentMap) {
-			throw new Error('无法移除当前载入的地图');
+			console.error('[GameScene:removeGameMap] 无法移除当前载入的GameMap');
+			return;
 		}
 
 		const found = this.gameMaps.get(map.id);

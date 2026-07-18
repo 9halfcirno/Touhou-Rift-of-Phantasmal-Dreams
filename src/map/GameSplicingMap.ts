@@ -24,7 +24,7 @@ export class GameSplicingMap extends GameMap {
   private async _createMap(): Promise<void> {
     const data = this.definition;
     if (!data || data.type !== 'splicing') {
-      throw new Error('GameSplicingMap 数据必须为 "splicing" 类型');
+      throw new Error('[GameSplicingMap:_createMap] 数据必须为 "splicing" 类型');
     }
 
     const floor = (this.three as unknown as Record<string, THREE.Group>).floor;

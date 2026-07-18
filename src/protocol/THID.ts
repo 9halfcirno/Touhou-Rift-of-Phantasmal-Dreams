@@ -25,7 +25,7 @@ export const THID = {
   parse(str: string): ParsedTHID {
     const match = str.match(ID_REGEX);
     if (!match) {
-      throw new Error(`无法解析的thid: "${str}"`);
+      throw new Error(`[THID.parse] 无法解析的thid: "${str}"`);
     }
     return {
       namespace: match[1]!,

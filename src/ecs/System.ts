@@ -58,7 +58,8 @@ export abstract class System {
   static register(id: string, ctor: new () => System): void {
     let thid = THID.parse(id);
     if (thid.type !== null && thid.type !== "system") {
-      throw new Error(`[System] 注册的系统的thid类型必须为"system"或自动推断!`);
+      console.error(`[System:register] 注册的系统的thid类型必须为"system"或自动推断!`);
+      return;
     }
     System._registry.set(`${thid.namespace}:${thid.id}`, ctor); // 用thid的id字段注册
   }
@@ -66,15 +67,17 @@ export abstract class System {
   /**
    * 创建系统实例
    */
-  static create(id: string): System {
+  static create(id: string): System | null {
     let thid = THID.parse(id);
     if (thid.type !== null && thid.type !== "system") {
-      throw new Error(`[System] 创建系统时的thid类型必须为"system"或自动推断!`);
+      console.error(`[System:create] 创建系统时的thid类型必须为"system"或自动推断!`);
+      return null;
     }
 
     const Ctor = System._registry.get(`${thid.namespace}:${thid.id}`);
     if (!Ctor) {
-      throw new Error(`未注册的system: "${thid.namespace}:${thid.id}"`);
+      console.error(`[System:create] 未注册的system: "${thid.namespace}:${thid.id}"`);
+      return null;
     }
     return new Ctor();
   }

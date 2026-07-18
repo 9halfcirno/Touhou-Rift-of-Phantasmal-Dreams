@@ -209,8 +209,9 @@ export class Entity extends GameObject2D {
   }
 
   /** 设置组件（接受任意 type/data 以兼容 JSON 加载） */
-  setComponent(type: string, data: unknown): Component {
+  setComponent(type: string, data: unknown): Component | null {
     const component = Component.create(type, data);
+    if (!component) return null;
     
     this.components?.set(type, component);
 
@@ -221,7 +222,10 @@ export class Entity extends GameObject2D {
     return component;
   }
 
-  /** 设置组件值（存在则更新，不存在则创建） */
+  /** 
+   * 设置组件值（存在则更新，不存在则创建） 
+   * @deprecated 冗余方法
+  */
   setComponentValue(type: string, value: unknown): void {
     const component = this.components!.get(type);
 
@@ -229,6 +233,7 @@ export class Entity extends GameObject2D {
       component.data = value;
     } else {
       const com = Component.create(type, value);
+      if (!com) return;
       this.components?.set(type, com);
 
       if (!this._initializing) {
