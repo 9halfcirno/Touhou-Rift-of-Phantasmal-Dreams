@@ -231,7 +231,7 @@ async function init() {
 	debugInput.keyboard.onKey('z', (k) => {
 		entity.addComponent(TH.Component.create("th:damage", {
 			value: 1
-		}))
+		})!)
 		console.log('z pressed - hp:');
 	});
 
