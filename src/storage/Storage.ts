@@ -15,6 +15,10 @@ export class Storage extends EventTarget {
 		super();
 	}
 
+	/**
+	 * 
+	 * @returns 返回是否为持久化存储后端
+	 */
 	async init(): Promise<boolean> {
 		let usable: ({ new(): StorageBackend; available(): boolean }) | null = null;
 		for (let b of backends) {
@@ -27,6 +31,10 @@ export class Storage extends EventTarget {
 			throw new Error("[Storage] No available storage backend found.");
 		}
 		this.backend = new usable();
+		if (backends instanceof MemoryStorage) {
+			console.warn(`[Storage:init] 未找到持久化存储, 将采用内存存储`)
+			return false;
+		}
 		return true;
 	}
 
