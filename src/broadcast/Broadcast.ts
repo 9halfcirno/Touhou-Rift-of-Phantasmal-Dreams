@@ -6,7 +6,7 @@ export class Broadcast {
 	id: string;
 	target: unknown;
 	data: Record<string, any>;
-	cancelable: boolean;
+	readonly cancelable: boolean; // 在创建时就无法修改
 	private _canceled: boolean;
 	constructor(id: string, Data: {
 		target: unknown;
@@ -24,10 +24,13 @@ export class Broadcast {
 		return this._canceled;
 	}
 
-	cancel(): void {
+	cancel() {
 		if (!this.cancelable) {
-			throw new Error(`Broadcast ${this.id} is not cancelable`);
+			console.error(`[Broadcast:cancel] Broadcast ${this.id} is not cancelable`);
+
+			return false;
 		}
 		this._canceled = true;
+		return true;
 	}
 }
