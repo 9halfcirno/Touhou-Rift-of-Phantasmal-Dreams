@@ -45,7 +45,7 @@ export type { HealthData } from './components/HealthyComponent.js';
 // ─── 资源 ───────────────────────────────────────
 export { THID } from './protocol/THID.js';
 export { Texture } from './graphics/Texture.js';
-export { TextureLoader, setRunPath } from './graphics/TextureLoader.js';
+export { TextureLoader } from './graphics/TextureLoader.js';
 
 // --- 存储 ---------------------------------------
 export { Storage } from "./storage/index.ts";
