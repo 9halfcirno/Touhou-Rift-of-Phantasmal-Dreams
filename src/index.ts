@@ -19,7 +19,6 @@ export { GameScene } from './core/GameScene.js';
 export { Config } from './configs/Config.js';
 export { TickSystem } from './core/TickSystem.js';
 export { RenderSystem } from './core/RenderSystem.js';
-export type { GameConfigData } from './configs/Config.js';
 export { Setting } from "./core/Setting.ts";
 
 // ─── 类型 ───────────────────────────────────────

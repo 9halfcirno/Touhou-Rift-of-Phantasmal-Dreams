@@ -1,12 +1,10 @@
-import type { GameConfigData } from '../core/types.js';
-
 /**
  * 游戏全局配置
  *
  * 迁移自 code/config.js，命名空间 "th" 保留，
  * thid 格式：th:xxx=yyy
  */
-const Config: GameConfigData = {
+const Config = {
   /** y 坐标倾斜角度 */
   y_tilt: Math.PI / 5,
 
@@ -22,9 +20,6 @@ const Config: GameConfigData = {
   /** 最大帧率，0 = 不限制 */
   max_fps: 0,
 
-  /** 游戏长宽比 */
-  game_aspect: 16 / 9,
-
   /** 相机距离目标的距离 */
   camera_distance: 16,
 
@@ -36,4 +31,3 @@ const Config: GameConfigData = {
 };
 
 export { Config };
-export type { GameConfigData };

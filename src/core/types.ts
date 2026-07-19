@@ -54,18 +54,6 @@ export type ComponentType = keyof ComponentTypeMap;
 
 // ─── 配置 ────────────────────────────────────────────
 
-/** 游戏全局配置 */
-export interface GameConfigData {
-  y_tilt: number;
-  object2d_tilt: number;
-  tile_tilt: number;
-  game_tick_interval: number;
-  max_fps: number;
-  game_aspect: number,
-  camera_distance: number;
-  camera_follow_speed: number;
-  enable_shadows: boolean;
-}
 
 // ─── 运行时配置（main.html 中的 GAME_CONFIG）───────
 

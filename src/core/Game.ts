@@ -8,8 +8,6 @@ import { MouseInput } from '../input/MouseInput.js';
 import '../components/index.js';
 import '../systems/index.js';
 import { InputStack } from '@/input/InputStack.js';
-import { UIStack } from '@/ui/UIStack.js';
-import { Config } from '../configs/Config.js';
 import { GameUI } from './GameUI.js';
 import eruda from 'eruda';
 import { Storage } from '@/storage/Storage.js';

@@ -18,13 +18,13 @@ export class Setting {
 		this.storage = storage;
 	}
 
-	set(key: string, value: SettingValue) {
+	set(key: keyof typeof defaultSetting, value: SettingValue) {
 		let old = this.get(key);
 		this.kv.set(key, value);
 		if (old !== value) this._handleChange(key, old || null, this.get(key)!);
 	}
 
-	get(key: string): SettingValue | undefined {
+	get(key: keyof typeof defaultSetting): SettingValue | undefined {
 		return this.kv.get(key) || defaultSetting[key];
 	}
 
