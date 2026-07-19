@@ -43,10 +43,7 @@ document.getElementById('game')!.append(game.domElement);
 // ─── 鼠标滚轮调整相机距离 ─────────────────────
 
 let debugInput = new InputLayer("main-debug");
-let uiInput = new InputLayer("ui-debug", {
-	modal: true,
-	blockKey: "all"
-});
+
 game.InputStack.push(debugInput)
 
 debugInput.mouse.onWheel((wheel) => {
@@ -62,7 +59,7 @@ async function init() {
 	// 1. 启用 debug 模式（Grid + OrbitControls）
 	await game.$debug({
 		console: true,
-		// fpsAndTps: true,
+		fpsAndTps: true,
 		scene: true,
 		debugDiv: true
 	});
@@ -100,15 +97,15 @@ async function init() {
 	await TH.Entity.register('th:entity=enemy.fairy');
 
 	// 5. 创建玩家实体
-	const entity = game.scene.currentMap!.entityManager.createEntity(
+	const entity = mainMap.entityManager.createEntity(
 		'th:entity=character.reimu',
 	);
-	game.scene.currentMap!.addEntity(entity);
+	mainMap.addEntity(entity);
 
 	// 6. 创建敌人实体
 	for (let i = 0; i < 10; i++) {
 		for (let j = 0; j < 10; j++) {
-			const enemy = game.scene.currentMap!.entityManager.createEntity(
+			const enemy = mainMap.entityManager.createEntity(
 				'th:entity=enemy.fairy',
 			);
 			mainMap.addObject(enemy);
@@ -133,10 +130,10 @@ async function init() {
 		return entity.position.z.toFixed(2);
 	}));
 	debugUpdates.push(game.$addDebugItem("entity count", () => {
-		return game.scene.currentMap!.entityManager.getAllEntities().length;
+		return game.scene.currentMap?.entityManager.getAllEntities().length || 0;
 	}));
 	debugUpdates.push(game.$addDebugItem("frame", () => {
-		return game.scene.currentMap!.frame;
+		return game.scene.currentMap?.frame || 0;
 	}));
 	debugUpdates.push(game.$addDebugItem("Render", () => {
 		let str = `delta ${game.RenderSystem.renderDelta.toFixed(3)}s - fps ${game.RenderSystem.fps}`
@@ -163,52 +160,6 @@ async function init() {
 		return `${game.InputStack.layerCount} 层 | 栈顶: 无`;
 	}));
 
-	// ─── HUD 层 ─────────────────────────────────────
-	let tex = await (TH.TextureLoader.get("th:texture=entity/reimu"));
-
-	// ─── HUD 层（非 modal，输入可穿透到下层）─────────────────
-	const hudLayer = new TH.UILayer('hud', {
-		input: { modal: false },
-		layout: {
-			width: "100%",
-			height: "100%",
-			backgroundColor: 0xffffff,
-			borderRadius: 8,
-			borderWidth: 5,
-			alignItems: "center",
-			justifyContent: "center"
-		}
-	});
-	game.ui.stack.push(hudLayer);
-	let icon = new PIXI.Sprite(tex!.toPIXI());
-	// icon.scale.set(3);
-	// icon.layout = {
-	// 	width: 20,
-	// 	height: 20
-	// }
-
-	// hudLayer.add(icon);
-
-	// let btn = new Button(icon);
-	// hudLayer.add(btn.view!);
-	// btn.onPress.connect(() => {
-	// 	console.log("icon pressed!");
-
-	// })
-
-	let nineSpr = new PIXI.NineSliceSprite(uiTex!.toPIXI());
-	nineSpr.leftWidth = 5;
-	nineSpr.rightWidth = 5;
-	nineSpr.topHeight = 5;
-	nineSpr.bottomHeight = 5;
-	nineSpr.scale.set(10);
-	let nineBtn = new Button(nineSpr);
-	nineBtn.onPress.connect(() => {
-		console.log("nine pressed!");
-	})
-	hudLayer.add(nineBtn.view!);
-	// hudLayer.add(nineSpr);
-	
 
 	// 7. 调试球（红色小球跟随鼠标）
 	const debugSphere = new THREE.Mesh(
@@ -243,27 +194,16 @@ async function init() {
 		}
 	});
 
-	// game.ui.pixi.app.renderer.removeAllListeners();
-
-	debugInput.keyboard.onKey("1", (k) => {
-		if (k.down)
-			game.InputStack.push(uiInput);
-	})
-
-	uiInput.keyboard.onKey("2", (k) => {
-		if (k.down)
-			game.InputStack.pop();
+	game.KeyBindManager.bind("key:f11", () => {
+		console.log(111);
+		
+		game.setting.set("window.full_screen", !game.setting.get("window.full_screen"))
 	})
 
 	game.KeyBindManager.bind("key:e", (k) => {
 		console.log("e pressed!");
 		
 		game.setting.set("display.resolution", game.setting.get("display.resolution") === 1 ? 0.1 : 1);
-	})
-
-	game.setting.onChange("display.resolution", (c) => {
-		game.scene.renderer.resolution = c.value as number;
-		game.updateGameSize();
 	})
 
 
