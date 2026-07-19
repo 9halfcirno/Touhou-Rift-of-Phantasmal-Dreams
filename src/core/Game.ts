@@ -83,6 +83,7 @@ export class Game {
 		if (this._inited) {
 			console.error(`[Game] 已经初始化, 无需再次调用该方法`)
 		}
+		await this.scene.init()
 		await this.ui.init(this)
 		this.domElement.append(this.ui.domElement as HTMLElement);
 

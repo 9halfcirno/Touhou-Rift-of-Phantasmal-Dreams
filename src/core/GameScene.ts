@@ -21,7 +21,7 @@ export class GameScene {
 	readonly three: {
 		scene: THREE.Scene;
 		camera: THREE.PerspectiveCamera;
-		renderer: THREE.WebGLRenderer;
+		renderer: THREE.Renderer;
 		ambLight: THREE.AmbientLight;
 		dirLight: THREE.DirectionalLight;
 	};
@@ -68,10 +68,10 @@ export class GameScene {
 			0,  // 半径
 			0.5  // 阈值
 		);
-		renderer.composer.addPass(bloom);
+		renderer.composer?.addPass(bloom);
 
 		let pass = new FilmPass(0);
-		renderer.composer.addPass(pass);
+		renderer.composer?.addPass(pass);
 
 
 		renderer.renderMode = "composer";
@@ -110,6 +110,10 @@ export class GameScene {
 			this.game.scene.renderer.resolution = c.value as number;
 			this.game.updateGameSize();
 		})
+	}
+
+	async init() {
+		await this.renderer.init()
 	}
 
 	// ─── 阴影 ─────────────────────────────────────

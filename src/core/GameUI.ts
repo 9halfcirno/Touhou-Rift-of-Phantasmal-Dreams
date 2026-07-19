@@ -33,7 +33,7 @@ export class GameUI {
 	} = {}) {
 		await this.pixi.app.init({
 			canvas: this.domElement,
-			preference: "webgl",
+			preference: "webgpu",
 			width: this._orgWidth,
 			height: this._orgHeight,
 			backgroundAlpha: 0,

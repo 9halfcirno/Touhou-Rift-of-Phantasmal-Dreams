@@ -2,11 +2,12 @@ import { GameCamera } from "@/objects";
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/Addons.js";
+import { WebGPURenderer } from "three/webgpu";
 
 export class GameSceneRenderer {
-	readonly renderer: THREE.WebGLRenderer;
-	readonly composer: EffectComposer;
-	private renderPass: RenderPass;
+	readonly renderer: THREE.WebGLRenderer | WebGPURenderer;
+	readonly composer: EffectComposer | null = null;
+	private renderPass: RenderPass | null = null;
 
 	resolution: number = 1;
 
@@ -20,22 +21,29 @@ export class GameSceneRenderer {
 		if (camera instanceof GameCamera) camera = camera.three.camera;
 
 
-		this.renderer = new THREE.WebGLRenderer({
-			antialias: true
-		});
-		this.renderer.setClearColor(0x000000);
+		// this.renderer = new THREE.WebGLRenderer({
+		// 	antialias: true
+		// });
+		this.renderer = new WebGPURenderer({ antialias: true })
+		this.renderer.setClearColor(new THREE.Color(0x000000));
 		this.renderer.setPixelRatio(window.devicePixelRatio);
 		this.domElement = this.renderer.domElement;
 
-		this.composer = new EffectComposer(this.renderer);
-		this.renderPass = new RenderPass(scene, camera)
-		this.composer.addPass(this.renderPass);
+		if (this.renderer instanceof THREE.WebGLRenderer) {
+			this.composer = new EffectComposer(this.renderer);
+			this.renderPass = new RenderPass(scene, camera)
+			this.composer.addPass(this.renderPass);
+		}
 		this._camera = camera;
 		this._scene = scene;
 	}
 
+	async init() {
+		if (this.renderer instanceof WebGPURenderer) await this.renderer.init()
+	}
+
 	setSize(w: number, h: number, resolution: number = this.resolution) {
-		this.composer.setSize(w * resolution, h * resolution);
+		this.composer && this.composer.setSize(w * resolution, h * resolution);
 
 		this.renderer.setSize(w * resolution, h * resolution, false);
 		this.renderer.domElement.style.width = "100%";
@@ -47,21 +55,21 @@ export class GameSceneRenderer {
 	set camera(cam: THREE.Camera | GameCamera) {
 		if (cam instanceof GameCamera) cam = cam.three.camera;
 		this._camera = cam;
-		this.renderPass.camera = cam;
+		this.renderPass && (this.renderPass.camera = cam);
 	}
 
 	get scene() { return this._scene }
 
 	set scene(scene: THREE.Scene) {
 		this._scene = scene;
-		this.renderPass.scene = scene;
+		this.renderPass && (this.renderPass.scene = scene);
 	}
 
 
 	render(delta?: number) {
-		if (this.renderMode === "composer") {
+		if (this.renderMode === "composer" && this.composer) {
 			this.composer.render(delta);
-		} else if (this.renderMode === "normal") {
+		} else {
 			this.renderer.render(this.scene, this.camera);
 		}
 	}
