@@ -109,6 +109,7 @@ class Keyboard {
 	}
 
 	onKey(k: string, cb: (key: KeyState) => void) {
+		k = k.toLocaleLowerCase();
 		if (!this._onKeyCB.has(k)) {
 			this._onKeyCB.set(k, []);
 		}
@@ -118,6 +119,8 @@ class Keyboard {
 	}
 
 	offKey(k: string, cb: (key: KeyState) => void) {
+		k = k.toLocaleLowerCase();
+
 		let arr = this._onKeyCB.get(k);
 		if (!arr) return;
 		const index = arr.indexOf(cb);
@@ -131,7 +134,6 @@ class Keyboard {
 			...this._onKeyCB.get(k) || [],
 			...this._onKeyCB.get("all") || []
 		];
-		if (!arr) return;
 		for (const cb of arr) {
 			cb(this.key(k));
 		}
