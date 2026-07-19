@@ -49,10 +49,12 @@ export class GameScene {
 	private debug: Record<string, any> | null = null;
 
 	constructor(args: { width: number; height: number; game: Game }) {
+		this.game = args.game;
+
 		const scene = new THREE.Scene();
 
 		this.defaultCamera = new GameCamera({
-			aspect: Config["game_aspect"],
+			aspect: args.game.setting.get("window.aspect") as number || 16 / 9,
 		});
 		this.camera = this.defaultCamera;
 		
@@ -79,7 +81,6 @@ export class GameScene {
 		this.domElement = renderer.domElement;
 		this.domElement.id = `${args.game.domElement.id}-scene-canvas`;
 		this.domElement.style.position = "absolute";
-		this.game = args.game;
 
 		// 灯光
 		const ambLight = new THREE.AmbientLight(0xffffff, 0.1);
@@ -104,6 +105,11 @@ export class GameScene {
 		if (Config.enable_shadows) {
 			this.setupShadows();
 		}
+
+		this.game.setting.onChange("display.resolution", (c) => {
+			this.game.scene.renderer.resolution = c.value as number;
+			this.game.updateGameSize();
+		})
 	}
 
 	// ─── 阴影 ─────────────────────────────────────
@@ -171,12 +177,14 @@ export class GameScene {
 			1000,
 		));
 		this.debug.camera.three.camera.position.set(5, 5, 5)
-		this.debug.controls = new OrbitControls(this.debug.camera.three.camera, this.domElement);
+		this.debug.controls = new OrbitControls(this.debug.camera.three.camera, this.game.domElement);
 		this.debug.controls.enabled = false;
-		this.game.InputStack.bottom.keyboard.onKey("F1", (e) => {
-			if (!e.down) return;
-			this.camera = (this.camera === this.debug!.camera ? this.currentMap!.camera : this.debug!.camera);
-			this.debug!.controls.enabled = !this.debug!.controls.enabled;
+		let debugCamera = false;
+		this.game.InputStack.bottom.keyboard.onKey("f1", (e) => {			
+			debugCamera = !debugCamera;
+			this.updateCamera(debugCamera ? this.debug!.camera : this.currentMap?.camera || this.defaultCamera);
+			// this.camera = (this.camera === this.debug!.camera ? this.currentMap?.camera : this.debug!.camera);
+			this.debug!.controls.enabled = debugCamera;
 		})
 		this.game.afterRender(() => {
 			this.debug?.controls?.update();
@@ -201,7 +209,7 @@ export class GameScene {
 
 	updateCamera(cam?: GameCamera | null, opts: {aspect?: number} = {}) {
 		if (cam && this.camera !== cam) {
-			this.camera = cam || this.defaultCamera;
+			this.camera = cam; // || this.defaultCamera;
 			this.renderer.camera = this.camera;
 		}
 		if (opts.aspect) {
