@@ -8,6 +8,7 @@ import { GameMap } from '@/map/index.ts';
 import { uuid } from '@/utils/uuid.ts';
 import type { InputStack } from './InputStack.js';
 import { NodeMaterial } from 'three/webgpu';
+import { Position } from '@/math/Position.ts';
 
 export interface KeyState {
 	down: boolean;
@@ -297,7 +298,7 @@ class Mouse {
 	positionInMap(
 		camera: GameCamera,
 		map: GameMap,
-	): THREE.Vector3 | null {
+	): Position | null {
 		const rect = this.domElement?.getBoundingClientRect() || {
 			x: 0,
 			y: 0,
@@ -313,14 +314,14 @@ class Mouse {
 		// Mesh 检测
 		if (map.three.ground instanceof THREE.Mesh) {
 			const intersects = this._pim_raycaster.intersectObject(map.three.ground);
-			return intersects.length > 0 ? intersects[0]!.point : null;
+			return intersects.length > 0 ? new Position(...intersects[0]!.point) : null;
 		}
 
 		// Plane 检测
 		const pos = this._pim_raycaster.ray.intersectPlane(map.three.ground, this._pim_intersectionPoint);
 		if (pos) {
 			this._pim_intersectionPoint.set(pos.x, pos.y, pos.z);
-			return this._pim_intersectionPoint;
+			return new Position(...this._pim_intersectionPoint);
 		}
 		return null;
 	}
