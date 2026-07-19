@@ -85,7 +85,7 @@ export class Entity extends GameObject2D {
     this.spawnTime = typeof frameVal === 'number' ? frameVal : 0;
 
     // 加载纹理
-    const tex = mat.map || TextureLoader.get(def.texture, { shared: true });
+    const tex = mat.map || TextureLoader.get(def.texture, { shared: false });
     if (tex instanceof Texture) {
       this.texture = tex;
     }
@@ -188,7 +188,7 @@ export class Entity extends GameObject2D {
     this.isAlive = false;
     this.manager!.removeEntity(this.uuid);
     this.map?.removeEntity(this);
-    this._disposeThree();
+    this.dispose();
     // 销毁其他数据
     this.manager = null;
     this.components = null;

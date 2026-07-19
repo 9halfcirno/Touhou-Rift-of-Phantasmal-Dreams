@@ -150,7 +150,7 @@ export class GameObject extends BroadcastTarget {
 
 	// ─── 销毁 ─────────────────────────────────────
 
-	protected _disposeThree(): void {
+	protected dispose(): void {
 		if (this.three.geometry && !this.three.geometry.userData.shared) {
 			this.three.geometry.dispose();
 		}

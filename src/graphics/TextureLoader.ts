@@ -100,11 +100,27 @@ export const TextureLoader = {
       if (!url) return undefined;
       const org = this.cache.get(url);
       if (!org) throw new Error(`[Texture] 纹理: "${thid}"尚未加载, 请尝试使用load方法或传入{ async: true }`);
-      return opts.shared ? org : new Texture(org.three.texture.clone());
+      if (opts.shared) {
+        org.shared = true;
+        return org;
+      } else {
+        let tex = new Texture(org.three.texture.clone())
+        tex.shared = false;
+        return tex;
+      }
     }
 
     return this.load(thid).then(
-      (tex) => (opts.shared ? tex : new Texture(tex.three.texture.clone())),
+      (org) => {
+        if (opts.shared) {
+          org.shared = true;
+          return org;
+        } else {
+          let tex = new Texture(org.three.texture.clone())
+          tex.shared = false;
+          return tex;
+        }
+      },
     );
   },
 
@@ -113,6 +129,7 @@ export const TextureLoader = {
     const url = this._parseTextureUrl(thid);
     if (url) {
       this.cache.get(url)?.dispose();
+      this.cache.delete(url);
     }
   },
 };

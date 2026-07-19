@@ -19,7 +19,8 @@ export class Texture {
 	/** 每单位像素数（默认 16） */
 	pixelsPerUnit: number;
 	pixi: { texture?: PIXI.Texture; } = { texture: undefined };
-	destoryed: boolean = false;
+	disposed: boolean = false;
+	shared: boolean = false;
 
 	constructor(tex: THREE.Texture | Texture | string) {
 		this.three = { texture: undefined! };
@@ -99,9 +100,10 @@ export class Texture {
 		}
 	}
 
-	dispose(): void {
+	dispose(force?: boolean): void {
+		if (this.shared && !force) return;
 		this.disposePIXI();
 		this.three.texture.dispose();
-		this.destoryed = true;
+		this.disposed = true;
 	}
 }

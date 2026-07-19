@@ -113,10 +113,10 @@ export class GameObject2D extends GameObject {
 
 	// ─── 销毁 ─────────────────────────────────────
 
-	override _disposeThree(): void {
+	override dispose(): void {
 		this.three.material?.dispose();
 		this._texture?.dispose();
-		super._disposeThree();
+		super.dispose();
 	}
 }
 
