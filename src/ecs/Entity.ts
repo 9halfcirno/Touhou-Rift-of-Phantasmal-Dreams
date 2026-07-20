@@ -85,7 +85,7 @@ export class Entity extends GameObject2D {
     this.spawnTime = typeof frameVal === 'number' ? frameVal : 0;
 
     // 加载纹理
-    const tex = mat.map || TextureLoader.get(def.texture, { shared: false });
+    const tex = mat.map || TextureLoader.get(def.texture, { shared: true }); // 优先使用共享纹理, 以提高gpu命中缓存
     if (tex instanceof Texture) {
       this.texture = tex;
     }
