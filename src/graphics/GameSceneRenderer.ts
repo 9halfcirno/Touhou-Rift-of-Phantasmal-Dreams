@@ -1,3 +1,4 @@
+import { Config } from "@/configs/Config";
 import { GameCamera } from "@/objects";
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -24,7 +25,9 @@ export class GameSceneRenderer {
 		// this.renderer = new THREE.WebGLRenderer({
 		// 	antialias: true
 		// });
-		this.renderer = new WebGPURenderer({ antialias: true })
+		this.renderer = Config["three_renderer"] === "webgl"
+			? new THREE.WebGLRenderer({ antialias: true })
+			: new WebGPURenderer({ antialias: true })
 		this.renderer.setClearColor(new THREE.Color(0x000000));
 		this.renderer.setPixelRatio(window.devicePixelRatio);
 		this.domElement = this.renderer.domElement;
