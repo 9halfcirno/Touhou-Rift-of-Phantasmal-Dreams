@@ -17,6 +17,9 @@ const Config = {
   /** 游戏逻辑更新间隔，单位毫秒（25Hz） */
   game_tick_interval: 1000 / 25,
 
+  /** 游戏渲染器 */
+  three_renderer: "webgl",
+
   /** 最大帧率，0 = 不限制 */
   max_fps: 0,
 
