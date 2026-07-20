@@ -33,19 +33,16 @@
        moduleResolution: "bundler" 下 paths 以 tsconfig.json 目录为隐式基准 */
     "paths": {
       "@/*": ["./src/*"],
-      "@core/*": ["./src/core/*"],
-      "@ecs/*": ["./src/ecs/*"],
-      "@components/*": ["./src/components/*"],
-      "@systems/*": ["./src/systems/*"],
-      "@objects/*": ["./src/objects/*"],
-      "@map/*": ["./src/map/*"],
-      "@graphics/*": ["./src/graphics/*"],
-      "@input/*": ["./src/input/*"],
-      "@math/*": ["./src/math/*"],
-      "@protocol/*": ["./src/protocol/*"],
-      "@managers/*": ["./src/managers/*"],
-      "@animation/*": ["./src/animation/*"],
-      "@utils/*": ["./src/utils/*"]
+      "@engine/*": ["./src/engine/*"],
+      "@core/*": ["./src/engine/core/*"],
+      "@objects/*": ["./src/engine/objects/*"],
+      "@graphics/*": ["./src/engine/graphics/*"],
+      "@input/*": ["./src/engine/input/*"],
+      "@math/*": ["./src/engine/math/*"],
+      "@protocol/*": ["./src/engine/protocol/*"],
+      "@managers/*": ["./src/engine/managers/*"],
+      "@utils/*": ["./src/engine/utils/*"],
+      "@configs/*": ["./src/engine/configs/*"]
     },
 
     /* 声明文件 */
