@@ -1,13 +1,6 @@
-/**
- * 游戏启动入口（Vite dev 模式）
- *
- * 迁移自 code/index.js 的完整初始化逻辑。
- */
 import * as TH from '../engine/index.js';
 import * as THREE from 'three';
-import * as PIXI from "pixi.js";
 import { InputLayer } from '../engine/input/InputLayer.js';
-import { Button, FancyButton } from '@pixi/ui';
 
 // ─── 窗口配置 ───────────────────────────────────
 
@@ -31,9 +24,6 @@ const game = new TH.Game({
 	width: stageWidth,
 	height: stageHeight,
 	runPath: RUN_PATH,
-});
-Object.defineProperty(window, "game", {
-	value: game
 });
 
 
@@ -61,7 +51,8 @@ async function init() {
 		console: true,
 		fpsAndTps: true,
 		scene: true,
-		debugDiv: true
+		debugDiv: true,
+		globalVar: true
 	});
 
 	// 2. 加载地图
@@ -118,7 +109,7 @@ async function init() {
 	const debugUpdates: Array<() => void> = [];
 
 	debugUpdates.push(game.$addDebugItem("player hp", () => {
-		return entity.getComponent("th:hp")?.data.hp || 0;
+		return ((entity.getComponent("th:hp")?.data as { hp: number })?.hp) || 0;
 	}));
 	debugUpdates.push(game.$addDebugItem("player x", () => {
 		return entity.position.x.toFixed(2);
