@@ -7,8 +7,8 @@ import { Entity } from '@engine/ecs/Entity.js';
 const SPRINT_COOLDOWN = new WeakMap<Entity, { time: number; }>();
 
 // 已严肃打表确定方向
-const DIR = {
-	"": null,
+const DIR: Record<string, number | null> = {
+	'': null,
 	w: 0,
 	wa: 1.75,
 	ws: null,
@@ -24,7 +24,7 @@ const DIR = {
 	s: 1,
 	sd: 0.75,
 	d: 0.5,
-}
+};
 
 export class PlayerControlsSystem extends System {
 	constructor() {
@@ -47,30 +47,32 @@ export class PlayerControlsSystem extends System {
 		for (const entity of entities) {
 			const speed = entity.getComponentValue('th:speed') || 0;
 
-			let dir = DIR[`${w ? "w" : ""}${a ? "a" : ""}${s ? "s" : ""}${d ? "d" : ""}`];
+			const dir = DIR[`${w ? 'w' : ''}${a ? 'a' : ''}${s ? 's' : ''}${d ? 'd' : ''}`];
 
 			if (dir !== null) {
 				entity.rotation.x = Math.PI * dir;
 				entity.step(speed);
-			};
+			}
 
-			if (entity.hasComponent("th:sprint")) {
-				let sprint = entity.getComponent("th:sprint");
+			if (entity.hasComponent('th:sprint')) {
+				const sprintComp = entity.getComponent('th:sprint');
+				if (!sprintComp) continue;
+				const sprint = sprintComp.data as { cooldown: number; speed: number; time: number };
+
 				if (input.keyboard.key(' ').down &&
 					(!SPRINT_COOLDOWN.has(entity)
-						|| game.TickSystem.frame - SPRINT_COOLDOWN.get(entity)!.time > sprint!.data.cooldown)) {
+						|| game.TickSystem.frame - SPRINT_COOLDOWN.get(entity)!.time > sprint.cooldown)) {
 
-					SPRINT_COOLDOWN.set(entity, { time: game.TickSystem.frame })
+					SPRINT_COOLDOWN.set(entity, { time: game.TickSystem.frame });
 
 				} else {
-					if (SPRINT_COOLDOWN.has(entity)  && game.TickSystem.frame - SPRINT_COOLDOWN.get(entity)!.time <= sprint!.data.time) {
-						let speed = sprint!.data.speed;
-						entity.step(speed);
+					if (SPRINT_COOLDOWN.has(entity) && game.TickSystem.frame - SPRINT_COOLDOWN.get(entity)!.time <= sprint.time) {
+						entity.step(sprint.speed);
 					}
 				}
 			}
 
-			if (input.mouse.button("left").down) {
+			if (input.mouse.button('left').down) {
 				const mousePos = input.mouse.positionInMap(
 					game.scene.camera,
 					world,
@@ -86,13 +88,13 @@ export class PlayerControlsSystem extends System {
 						y: mousePos.y,
 						z: -mousePos.z,
 					});
-					bullet.setComponent("th:bullet", {
+					bullet.setComponent('th:bullet', {
 						from: entity,
 						damage: {
 							value: 1,
-							from: entity
-						}
-					})
+							from: entity,
+						},
+					});
 					world.addObject(bullet);
 				}
 			}

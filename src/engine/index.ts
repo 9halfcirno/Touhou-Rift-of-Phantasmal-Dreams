@@ -70,27 +70,29 @@ export {
  } from "./ui/index.js"
 
 // ─── ECS 框架 ─────────────────────────────────
-export {
-  Component,
-  System,
-  Entity,
-  EntityQuery,
-  EntityManager,
-  SystemManager,
+// Component 兼容对象：新代码用 createComponent/registerComponent 直接调用，
+// 旧代码仍可通过 TH.Component.create / TH.Component.register 访问。
+// 如需 Component 类型，请 import type { Component } from '@engine/ecs'。
+import {
+  createComponent as _createComponent,
+  registerComponent as _registerComponent,
 } from './ecs/index.js';
+export const Component = { create: _createComponent, register: _registerComponent } as const;
+export { createComponent, registerComponent } from './ecs/index.js';
+export { System, Entity, EntityQuery, EntityManager, SystemManager } from './ecs/index.js';
 
-// ─── 组件 ───────────────────────────────────────
+// ─── 组件（工厂函数） ───────────────────────────
 export {
-  HealthyComponent,
-  SpeedComponent,
-  FamilyComponent,
-  PlayerControlsComponent,
-  BulletComponent,
+  createHealth,
+  createSpeed,
+  createFamily,
+  createPlayerControls,
+  createBullet,
 } from '../game/components/index.js';
 export {
-  HitboxComponent,
-  MaxLifeTimeComponent,
-  DisplayComponent,
+  createHitbox,
+  createMaxLifeTime,
+  createDisplay,
 } from './components/index.js';
 
 // ─── 系统 ───────────────────────────────────────

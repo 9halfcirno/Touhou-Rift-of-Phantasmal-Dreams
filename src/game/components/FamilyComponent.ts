@@ -1,23 +1,13 @@
-import { Component } from '../../engine/ecs/Component.js';
+import type { Component } from '../../engine/ecs/Component.js';
+import { registerComponent } from '../../engine/ecs/Component.js';
 
 /**
- * 阵营/家族组件
+ * 创建阵营/家族组件
  *
  * 用于区分敌我关系（如 "player"、"enemy"、"neutral"）。
- * 迁移自 code/entity_components/family_component.js
  */
-export class FamilyComponent extends Component<string> {
-  constructor(data: string) {
-    super('th:family', data);
-  }
-
-  get value(): string {
-    return this.data;
-  }
-
-  set value(v: string) {
-    this.data = v;
-  }
+export function createFamily(data: string): Component<string> {
+  return { type: 'th:family', data };
 }
 
-Component.register('th:family', FamilyComponent);
+registerComponent('th:family', createFamily);

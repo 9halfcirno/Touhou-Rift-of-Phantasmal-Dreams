@@ -2,13 +2,11 @@ import { System } from '../ecs/System.js';
 import { SAT } from '../math/SAT.js';
 import type { Shape } from '../math/SAT.js';
 import type { SystemUpdateContext } from '../core/types.js';
-import type { HitboxComponent } from '../components/HitboxComponent.js';
+import type { HitboxData } from '../components/HitboxComponent.js';
 import { Entity } from '../ecs/Entity.ts';
 
 /**
  * 碰撞系统 —— 使用 SAT 检测碰撞并分离
- *
- * 迁移自 code/entity_system/collision_system.js
  */
 export class CollisionSystem extends System {
 	constructor() {
@@ -24,23 +22,24 @@ export class CollisionSystem extends System {
 		let i = 0;
 		for (i = 0; i < entityList.length; i++) {
 			const entityA = entityList[i]!;
-			const hitboxA = entityA.getComponent('th:hitbox') as HitboxComponent;
-			if (!hitboxA) continue;
+			const hitboxCompA = entityA.getComponent('th:hitbox');
+			if (!hitboxCompA) continue;
+			const dataA = hitboxCompA.data as HitboxData;
 
-			const shapeA = buildShape(entityA, hitboxA);
+			const shapeA = buildShape(entityA, dataA);
 			if (!shapeA) continue;
 
 			for (let j = i + 1; j < entityList.length; j++) {
 				const entityB = entityList[j]!;
-				const hitboxB = entityB.getComponent('th:hitbox') as HitboxComponent;
-				if (!hitboxB) continue;
+				const hitboxCompB = entityB.getComponent('th:hitbox');
+				if (!hitboxCompB) continue;
+				const dataB = hitboxCompB.data as HitboxData;
 
-				const shapeB = buildShape(entityB, hitboxB);
+				const shapeB = buildShape(entityB, dataB);
 				if (!shapeB) continue;
 
 				// 同碰撞组（非零）的实体之间不进行碰撞检测
-				// if (hitboxA.group !== 0 && hitboxA.group === hitboxB.group) continue;
-				if (isSubsetOfAnother(hitboxA.group, hitboxB.group)) {
+				if (isSubsetOfAnother(dataA.group ?? 0, dataB.group ?? 0)) {
 					continue;
 				}
 				const result = SAT(shapeA, shapeB);
@@ -50,29 +49,30 @@ export class CollisionSystem extends System {
 
 				if (entityA.hasComponent("th:bullet") && !entityB.hasComponent("th:bullet")) {
 					// A有bullet组件, 但b没有
-					let bulletData = entityA.getComponent("th:bullet")!;
-					if (bulletData.data.from === entityB || bulletData.data.from === entityB.uuid) continue;
-					entityB.setComponent("th:damage", bulletData.data.damage);
+					const bulletComp = entityA.getComponent("th:bullet")!;
+					const bullet = bulletComp.data as { from: Entity | string; damage: unknown };
+					if (bullet.from === entityB || bullet.from === entityB.uuid) continue;
+					entityB.setComponent("th:damage", bullet.damage);
 
 					entityA.die();
 					continue;
 				}
 				if (entityB.hasComponent("th:bullet") && !entityA.hasComponent("th:bullet")) {
-					// A有bullet组件, 但b没有
-					let bulletData = entityB.getComponent("th:bullet")!;
-					if (bulletData.data.from === entityA || bulletData.data.from === entityA.uuid) continue;
-					entityA.setComponent("th:damage", bulletData.data.damage);
+					const bulletComp = entityB.getComponent("th:bullet")!;
+					const bullet = bulletComp.data as { from: Entity | string; damage: unknown };
+					if (bullet.from === entityA || bullet.from === entityA.uuid) continue;
+					entityA.setComponent("th:damage", bullet.damage);
 					entityB.die();
 					continue;
 				}
 
-				if (hitboxA.penetrable || hitboxB.penetrable) continue;
+				if (dataA.penetrable || dataB.penetrable) continue;
 
 				let ratioA: number = 0.5;
 				let ratioB: number = 0.5;
 
-				if (hitboxA.pushable) {
-					if (hitboxB.pushable) {
+				if (dataA.pushable) {
+					if (dataB.pushable) {
 						ratioA = 0.5;
 						ratioB = 0.5;
 					} else {
@@ -80,7 +80,7 @@ export class CollisionSystem extends System {
 						ratioB = 0;
 					}
 				} else {
-					if (hitboxB.pushable) {
+					if (dataB.pushable) {
 						ratioA = 0;
 						ratioB = 1;
 					} else {
@@ -91,18 +91,8 @@ export class CollisionSystem extends System {
 
 				entityA.moveBy(-mtv.x * ratioA, 0, -mtv.y * ratioA);
 				entityB.moveBy(mtv.x * ratioB, 0, mtv.y * ratioB);
-
-				// entityA.emit?.('collision', { other: entityB, result });
-				// entityB.emit?.('collision', {
-				//   other: entityA,
-				//   result: {
-				//     ...result,
-				//     normal: result.normal ? { x: -result.normal.x, y: -result.normal.y } : undefined,
-				//     mtv: { x: -mtv.x, y: -mtv.y },
-				//   },
-				// });
 			}
-		}		
+		}
 	}
 }
 
@@ -110,27 +100,27 @@ export class CollisionSystem extends System {
 
 function buildShape(
 	entity: Entity,
-	hitbox: HitboxComponent,
+	data: HitboxData,
 ): Shape | null {
 	const pos = entity.position;
 
-	if (hitbox.shape === 'circle' && hitbox.r !== undefined) {
+	if (data.shape === 'circle' && data.r !== undefined) {
 		return {
 			shape: 'circle',
 			x: pos.x + entity.movementVector.x,
 			y: pos.z + entity.movementVector.z,
-			r: hitbox.r
+			r: data.r,
 		};
 	}
 
-	if (hitbox.shape === 'box' && hitbox.width !== undefined && hitbox.height !== undefined) {
-		const hw = hitbox.width * 0.5;
-		const hh = hitbox.height * 0.5;
+	if (data.shape === 'box' && data.width !== undefined && data.height !== undefined) {
+		const hw = data.width * 0.5;
+		const hh = data.height * 0.5;
 		return {
 			shape: 'polygon',
 			x: pos.x + entity.movementVector.x,
 			y: pos.z + entity.movementVector.z,
-			rotation: hitbox.rotation ?? entity.rotation.x ?? 0,
+			rotation: data.rotation ?? entity.rotation.x ?? 0,
 			verts: [
 				{ x: -hw, y: -hh },
 				{ x: hw, y: -hh },
@@ -141,21 +131,6 @@ function buildShape(
 	}
 
 	return null;
-}
-
-function fixPos(entity: Entity) {
-	const movement = entity.movementVector;
-
-	if (movement.x === 0 && movement.y === 0 && movement.z === 0) {
-		entity.clearTweenPos();
-	}
-
-	entity.setPosition(
-		entity.position.x + movement.x,
-		entity.position.y + movement.y,
-		entity.position.z + movement.z,
-	);
-	movement.set(0, 0, 0);
 }
 
 type NumOrArr = number | number[];
@@ -169,7 +144,7 @@ function isSubsetOfAnother(arg1: NumOrArr, arg2: NumOrArr): boolean {
 		return arg1 === arg2;
 	}
 
-	// 情况二：其中一个是数字，另一个是数组，此时单个数字必然是“短”的那一方
+	// 情况二：其中一个是数字，另一个是数组，此时单个数字必然是"短"的那一方
 	// 为了极致性能，直接用 includes 查找，避免不必要的 Set 实例化开销
 	if (!isArr1 && isArr2) {
 		return (arg2 as number[]).includes(arg1 as number);

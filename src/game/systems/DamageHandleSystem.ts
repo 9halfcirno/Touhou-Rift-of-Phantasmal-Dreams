@@ -1,35 +1,33 @@
 import { System } from '../../engine/ecs/System.js';
 import type { SystemUpdateContext } from '../../engine/core/types.js';
-import { type DamageComponent } from '../components/DamageComponent.js';
-import { HealthyComponent } from '../components/HealthyComponent.js';
+import type { Damage } from '../components/DamageComponent.js';
+import type { HealthData } from '../components/HealthyComponent.js';
 
 /**
- * 子弹移动系统 —— 按朝向移动（调用 entity.step()）
- *
- * 迁移自 code/entity_system/bullet_movement_system.js
+ * 伤害处理系统
  */
 export class DamageHandleSystem extends System {
 	constructor() {
 		super({
 			name: 'DamageHandleSystem',
 			priority: 4,
-			requireComponents: ['th:damage', "th:hp"],
+			requireComponents: ['th:damage', 'th:hp'],
 		});
 	}
 
 	override update({ entities }: SystemUpdateContext): void {
 		for (const entity of entities) {
-			let damage = entity.getComponent("th:damage") as DamageComponent;
-			if (damage.data.value !== 0) {
-				let hp = entity.getComponent("th:hp") as HealthyComponent;
-				if (hp) {
-					hp.data.hp = hp.data.hp - damage.data.value;
+			const damageComp = entity.getComponent('th:damage');
+			if (!damageComp) continue;
+			const damage = damageComp.data as Damage;
 
-					// 移除实体的damage
-					// 
-				}
+			if (damage.value !== 0) {
+				const hpComp = entity.getComponent('th:hp');
+				if (!hpComp) continue;
+				const hp = hpComp.data as HealthData;
+				hp.hp -= damage.value;
 			}
-			entity.removeComponent("th:damage");
+			entity.removeComponent('th:damage');
 		}
 	}
 }

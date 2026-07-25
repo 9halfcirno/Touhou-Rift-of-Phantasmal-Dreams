@@ -1,29 +1,16 @@
-import { Component } from '../../engine/ecs/Component.js';
+import type { Component } from '../../engine/ecs/Component.js';
+import { registerComponent } from '../../engine/ecs/Component.js';
 
 /**
- * 玩家操控组件
+ * 创建玩家操控组件
  *
- * 标记实体为玩家可操控（无特殊数据，仅作为标记和 Query 匹配）。
- * 迁移自 code/entity_components/player_controls_component.js
+ * 标记实体为玩家可操控（默认空对象，仅作为标记和 Query 匹配）。
  */
-export class PlayerControlsComponent extends Component<Record<string, unknown>> {
-  constructor(data: Record<string, unknown> = {}) {
-    super('th:player_controls', data);
-  }
-
-  get value(): Record<string, unknown> {
-    return this.data;
-  }
-
-  set value(v: Record<string, unknown>) {
-    this.data = v;
-  }
+export function createPlayerControls(data: Record<string, unknown> = {}): Component<Record<string, unknown>> {
+  return { type: 'th:player_controls', data };
 }
 
-Component.register(
-  'th:player_controls',
-  PlayerControlsComponent,
-);
+registerComponent('th:player_controls', createPlayerControls);
 
 // ─── Module Augmentation: 向 ComponentTypeMap 注入本组件类型 ──
 declare module '../../engine/core/types.js' {

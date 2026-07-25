@@ -1,29 +1,16 @@
-import { Component } from '../ecs/Component.js';
+import type { Component } from '../ecs/Component.js';
+import { registerComponent } from '../ecs/Component.js';
 
 /**
- * 最大存活时间组件
+ * 创建最大存活时间组件
  *
  * 单位：逻辑帧（25Hz）
- * 迁移自 code/entity_components/max_life_time_component.js
  */
-export class MaxLifeTimeComponent extends Component<number> {
-  constructor(data: number) {
-    super('th:max_life_time', data);
-  }
-
-  get value(): number {
-    return this.data;
-  }
-
-  set value(v: number) {
-    this.data = v;
-  }
+export function createMaxLifeTime(data: number): Component<number> {
+  return { type: 'th:max_life_time', data };
 }
 
-Component.register(
-  'th:max_life_time',
-  MaxLifeTimeComponent,
-);
+registerComponent('th:max_life_time', createMaxLifeTime);
 
 // ─── Module Augmentation: 向 ComponentTypeMap 注入本组件类型 ──
 declare module '../core/types.js' {

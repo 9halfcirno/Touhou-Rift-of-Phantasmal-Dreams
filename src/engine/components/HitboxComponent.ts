@@ -1,4 +1,5 @@
-import { Component } from '../ecs/Component.js';
+import type { Component } from '../ecs/Component.js';
+import { registerComponent } from '../ecs/Component.js';
 
 // ─── 命中框数据类型 ──────────────────────────────
 
@@ -34,43 +35,24 @@ const SHAPES = {
 } as const;
 
 /**
- * 碰撞盒组件
+ * 创建碰撞盒组件
  *
  * 支持圆形（circle）和矩形（box）两种碰撞形状。
  * `group` 字段用于碰撞分组：同组（非零）实体之间不进行碰撞检测。
- * 迁移自 code/entity_components/hitbox_component.js
  */
-export class HitboxComponent extends Component<HitboxData> {
-  shape: 'circle' | 'box';
-  r?: number;
-  width?: number;
-  height?: number;
-  rotation?: number;
-  penetrable: boolean;
-  pushable: boolean;
-
-  /** 碰撞组：相同非零 group 的实体之间不会碰撞 */
-  group: number;
-
-  constructor(data: HitboxData) {
-    super('th:hitbox', data);
-    
-    this.shape = data.shape;
-    this.group = data.group ?? 0;
-    this.penetrable = data.penetrable ?? false;
-    this.pushable = data.pushable ?? true;
-
-    if (data.shape === SHAPES.CIRCLE) {
-      this.r = data.r;
-    } else if (data.shape === SHAPES.BOX) {
-      this.width = data.width;
-      this.height = data.height;
-      this.rotation = data.rotation;
-    }
-  }
+export function createHitbox(data: HitboxData): Component<HitboxData> {
+  return {
+    type: 'th:hitbox',
+    data: {
+      ...data,
+      group: data.group ?? 0,
+      penetrable: data.penetrable ?? false,
+      pushable: data.pushable ?? true,
+    },
+  };
 }
 
-Component.register('th:hitbox', HitboxComponent);
+registerComponent('th:hitbox', createHitbox);
 
 // ─── Module Augmentation: 向 ComponentTypeMap 注入本组件类型 ──
 declare module '../core/types.js' {

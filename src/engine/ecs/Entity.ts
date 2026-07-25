@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GameObject2D } from '../objects/GameObject2D.js';
 import { Texture } from '../graphics/Texture.js';
 import { TextureLoader } from '../graphics/TextureLoader.js';
-import { Component } from './Component.js';
+import type { Component } from './Component.js';
+import { createComponent } from './Component.js';
 import { EntityManager } from './EntityManager.js';
 import { THID } from '../protocol/THID.js';
 import { Position, Vector2, Vector3 } from '../math/Position.js';
@@ -209,10 +210,9 @@ export class Entity extends GameObject2D {
   }
 
   /** 设置组件（接受任意 type/data 以兼容 JSON 加载） */
-  setComponent(type: string, data: unknown): Component | null {
-    const component = Component.create(type, data);
-    if (!component) return null;
-    
+  setComponent(type: string, data: unknown): Component {
+    const component = createComponent(type, data);
+
     this.components?.set(type, component);
 
     if (!this._initializing) {
@@ -222,19 +222,17 @@ export class Entity extends GameObject2D {
     return component;
   }
 
-  /** 
-   * 设置组件值（存在则更新，不存在则创建） 
-   * @deprecated 冗余方法
-  */
+  /**
+   * 设置组件值（存在则更新，不存在则创建）
+   * @deprecated 冗余方法, 推荐直接使用 setComponent
+   */
   setComponentValue(type: string, value: unknown): void {
     const component = this.components!.get(type);
 
     if (component) {
       component.data = value;
     } else {
-      const com = Component.create(type, value);
-      if (!com) return;
-      this.components?.set(type, com);
+      this.components?.set(type, createComponent(type, value));
 
       if (!this._initializing) {
         this.manager?.onComponentAdded(this, type);

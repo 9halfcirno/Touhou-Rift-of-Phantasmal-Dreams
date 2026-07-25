@@ -1,11 +1,11 @@
 /**
  * 游戏组件统一导出
  */
-export { HealthyComponent } from './HealthyComponent.js';
+export { createHealth } from './HealthyComponent.js';
 export type { HealthData } from './HealthyComponent.js';
-export { SpeedComponent } from './SpeedComponent.js';
-export { FamilyComponent } from './FamilyComponent.js';
-export { PlayerControlsComponent } from './PlayerControlsComponent.js';
-export { BulletComponent } from './BulletComponent.js';
-export { DamageComponent } from "./DamageComponent.js";
-export { SprintComponent } from './SprintComponent.js';
+export { createSpeed } from './SpeedComponent.js';
+export { createFamily } from './FamilyComponent.js';
+export { createPlayerControls } from './PlayerControlsComponent.js';
+export { createBullet } from './BulletComponent.js';
+export { createDamage } from './DamageComponent.js';
+export { createSprint } from './SprintComponent.js';
