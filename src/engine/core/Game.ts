@@ -42,7 +42,7 @@ export class Game {
 		runPath: string;
 	}) {
 		this.domElement = document.createElement('div');
-		let domId = `THGame-${Date.now()}`;
+		let domId = `THGame`;
 		this.domElement.id = domId;
 		this.domElement.style.position = "relative";
 
@@ -73,7 +73,6 @@ export class Game {
 
 
 		this._bindEvents();
-		// this.updateGameSize();
 	}
 
 	async init() {
@@ -135,7 +134,7 @@ export class Game {
 		this._afterRenderCallbacks.push(f);
 	}
 
-	exit(): void {
+	stop(): void {
 		this.TickSystem.stopTick();
 		this.RenderSystem.stopRender();
 	}
@@ -148,7 +147,7 @@ export class Game {
 		this.setting.onChange("window.full_screen", (s) => {
 			if (s.value === true) {
 				this.domElement.requestFullscreen();
-			} else document.exitFullscreen();
+			} else document.fullscreenElement ?? document.exitFullscreen();
 		})
 	}
 
@@ -189,6 +188,7 @@ export class Game {
 		console?: boolean;
 		fpsAndTps?: boolean;
 		debugDiv?: boolean;
+		globalVar?: boolean;
 	} = {}) {
 		if (opts.console && window.navigator.platform !== "Win32") await import("eruda").then(() => eruda.init())
 		opts.scene && this.scene.$debug();
@@ -204,6 +204,12 @@ export class Game {
 			debugDiv.style.backgroundColor = "white";
 			debugDiv.style.padding = "5px";
 			this.domElement.append(debugDiv);
+		}
+
+		if (opts.globalVar) {
+			Object.defineProperty(globalThis, "game", {
+				value: this
+			})
 		}
 
 		if (opts.fpsAndTps) {
