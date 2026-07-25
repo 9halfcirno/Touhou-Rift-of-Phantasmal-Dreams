@@ -21,7 +21,7 @@ export class GameUI {
 		this._orgWidth = opts.width;
 		this._orgHeight = opts.height;
 		this.domElement = opts.canvas;
-		this.domElement.id = `${opts.game.domElement.id}-ui-scene`;
+		this.domElement.id = `${opts.game.domElement.id}-ui-canvas`;
 		this.domElement.style.position = "absolute";
 		// this.domElement.style.pointerEvents = "none";
 
