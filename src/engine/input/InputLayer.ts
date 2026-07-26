@@ -1,8 +1,5 @@
 import * as THREE from 'three';
-import type { WheelState } from './MouseInput.ts';
-import { MouseInput } from './MouseInput.ts';
-import type { PointerState } from './PointerInput.ts';
-import { PointerInput } from './PointerInput.ts';
+
 import { GameCamera } from '@engine/objects/GameCamera.ts';
 import { GameMap } from '@engine/map/index.ts';
 import { uuid } from '@engine/utils/uuid.ts';

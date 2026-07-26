@@ -21,10 +21,6 @@ export class GameSceneRenderer {
 	constructor(scene: THREE.Scene, camera: THREE.Camera | GameCamera) {
 		if (camera instanceof GameCamera) camera = camera.three.camera;
 
-
-		// this.renderer = new THREE.WebGLRenderer({
-		// 	antialias: true
-		// });
 		this.renderer = Config["three_renderer"] === "webgl"
 			? new THREE.WebGLRenderer({ antialias: true })
 			: new WebGPURenderer({ antialias: true })

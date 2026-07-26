@@ -31,7 +31,7 @@ export const TextureLoader = {
     const a = THID.parse(thid);
     if (a.type !== 'texture') { // 纹理本身不算重大错误, 直接返回错误纹理
       console.error(`[Texture] 错误的thid类型: ${thid}`);
-      return `/assets/texture/error.png`
+      return `/assets/textures/error.png`
     }
     let url = a.id.replace(".", "/");
     return `/assets/textures/${url}.png`;

@@ -120,7 +120,7 @@ export class Entity extends GameObject2D {
    * @param dis 移动距离（默认取 speed 组件值）
    */
   step(dis?: number): void {
-    const speedComp = this.getComponentValue('th:speed');
+    const speedComp = (this.getComponent('th:speed')?.data as { value: number })?.value;
     const speed = dis ?? (typeof speedComp === 'number' ? speedComp : 0);
 
     if (!speed) return;
@@ -198,15 +198,8 @@ export class Entity extends GameObject2D {
   // ─── 组件操作 ─────────────────────────────────
 
   /** 获取组件 */
-  getComponent(type: string): Component | undefined {
-    return this.components?.get(type);
-  }
-
-  /** 获取组件值 */
-  getComponentValue(type: string): any {
-    const component = this.components?.get(type);
-    if (!component) return null;
-    return component.data;
+  getComponent(type: string): Component | Record<string, any> {
+    return this.components?.get(type) || { type: type, data: {} };
   }
 
   /** 设置组件（接受任意 type/data 以兼容 JSON 加载） */
@@ -220,24 +213,6 @@ export class Entity extends GameObject2D {
     }
 
     return component;
-  }
-
-  /**
-   * 设置组件值（存在则更新，不存在则创建）
-   * @deprecated 冗余方法, 推荐直接使用 setComponent
-   */
-  setComponentValue(type: string, value: unknown): void {
-    const component = this.components!.get(type);
-
-    if (component) {
-      component.data = value;
-    } else {
-      this.components?.set(type, createComponent(type, value));
-
-      if (!this._initializing) {
-        this.manager?.onComponentAdded(this, type);
-      }
-    }
   }
 
   /** 是否存在某组件 */

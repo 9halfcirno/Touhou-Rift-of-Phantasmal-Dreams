@@ -1,6 +1,3 @@
-import { KeyboardInput } from './KeyboardInput.js';
-import { MouseInput, type WheelState } from './MouseInput.js';
-import { PointerInput } from './PointerInput.js';
 import { InputLayer } from './InputLayer.js';
 
 /**
@@ -25,7 +22,6 @@ export class InputStack {
 
 	constructor(element: HTMLElement) {
 		this.domElement = element;
-		MouseInput.bind(element);
 		let bottom = new InputLayer("bottom")
 		this.push(bottom);
 		this.bottomLayer = bottom; // 以便躲过push中的检测

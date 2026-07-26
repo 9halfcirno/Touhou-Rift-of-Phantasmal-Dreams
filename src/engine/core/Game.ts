@@ -1,12 +1,9 @@
 import { GameScene } from './GameScene.js';
 import { TickSystem } from './TickSystem.js';
 import { RenderSystem } from './RenderSystem.js';
-import { KeyboardInput } from '../input/KeyboardInput.js';
-import { MouseInput } from '../input/MouseInput.js';
 
 import { InputStack } from '@engine/input/InputStack.js';
 import { GameUI } from './GameUI.js';
-import eruda from 'eruda';
 import { Storage } from '@engine/storage/Storage.js';
 import { Setting } from './Setting.js';
 import { KeyBindManager } from '@engine/input/KeyBindManager.js';
@@ -22,10 +19,6 @@ export class Game {
 	readonly ui: GameUI;
 	readonly TickSystem: TickSystem;
 	readonly RenderSystem: RenderSystem;
-	/** @deprecated */
-	readonly KeyboardInput = KeyboardInput;
-	/** @deprecated */
-	readonly MouseInput = MouseInput;
 	readonly InputStack: InputStack;
 	readonly KeyBindManager = new KeyBindManager();
 	readonly storage: Storage = new Storage();
@@ -65,8 +58,6 @@ export class Game {
 
 		this.InputStack = new InputStack(this.domElement);
 		this.KeyBindManager.connect(this.InputStack.bottom)
-
-		MouseInput.bind(this.domElement);
 
 		this.TickSystem = new TickSystem();
 		this.RenderSystem = new RenderSystem();
@@ -190,7 +181,7 @@ export class Game {
 		debugDiv?: boolean;
 		globalVar?: boolean;
 	} = {}) {
-		if (opts.console && window.navigator.platform !== "Win32") await import("eruda").then(() => eruda.init())
+		if (opts.console && window.navigator.platform !== "Win32") await import("eruda").then((module) => module.default.init())
 		opts.scene && this.scene.$debug();
 		
 		if (opts.debugDiv) {
