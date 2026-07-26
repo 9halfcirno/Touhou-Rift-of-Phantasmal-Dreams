@@ -19,7 +19,7 @@ export class GameObject extends BroadcastTarget {
 		object3d: THREE.Object3D | null;
 		geometry?: THREE.BufferGeometry;
 		material?: THREE.Material;
-		destory?: boolean;
+		destroy?: boolean;
 	};
 
 	// ─── 坐标 ─────────────────────────────────────
@@ -28,11 +28,11 @@ export class GameObject extends BroadcastTarget {
 	position: Position;
 
 	/** 上一帧坐标（用于插值） */
-	protected _orginPos: Position;
+	protected _originPos: Position;
 	private _map: GameMap | null = null;
 
 	clearTweenPos() {
-		this._orginPos.copy(this.position)
+		this._originPos.copy(this.position)
 	}
 
 	/** 插值目标坐标（缓存，避免每帧 new） */
@@ -75,7 +75,7 @@ export class GameObject extends BroadcastTarget {
 		};
 
 		this.position = params.position?.clone() ?? new Position();
-		this._orginPos = new Position(this.position.x, this.position.y, this.position.z);
+		this._originPos = new Position(this.position.x, this.position.y, this.position.z);
 		this._tweenTargetPos = new Position(this.position.x, this.position.y, this.position.z);
 
 		this.rotation = params.rotation?.clone() ?? new Vector2(0, 0);
@@ -97,7 +97,7 @@ export class GameObject extends BroadcastTarget {
 	 * 设置游戏坐标，自动保存上一帧位置用于插值
 	 */
 	setPosition(x: number, y: number, z: number): void {
-		this._orginPos.copy(this.position);
+		this._originPos.copy(this.position);
 		this.position.set(x, y, z);
 	}
 
@@ -124,7 +124,7 @@ export class GameObject extends BroadcastTarget {
 	 */
 	tweenPosition(p: number): Position {
 		const to = this.position;
-		const org = this._orginPos;
+		const org = this._originPos;
 
 		this._tweenTargetPos.set(
 			org.x + (to.x - org.x) * p,
@@ -162,7 +162,7 @@ export class GameObject extends BroadcastTarget {
 		this.three.object3d?.removeFromParent(); // 确保彻底从场景中移除
 
 		this.three.object3d = null;
-		this.three.destory = true;
+		this.three.destroy = true;
 	}
 }
 

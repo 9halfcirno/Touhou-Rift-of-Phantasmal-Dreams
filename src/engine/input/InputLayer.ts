@@ -17,7 +17,7 @@ export interface KeyState {
 }
 
 export type ButtonType = "left" | "right" | "middle";
-export interface ButtonStatue {
+export interface ButtonState {
 	down: boolean;
 }
 
@@ -178,8 +178,8 @@ class Mouse {
 	private _x: number = 0;
 	private _y: number = 0;
 
-	private _btns: Map<number, ButtonStatue> = new Map();
-	private _onBtnCB: Map<number, Array<(btn: ButtonStatue, e?: MouseEvent) => void>> = new Map();
+	private _btns: Map<number, ButtonState> = new Map();
+	private _onBtnCB: Map<number, Array<(btn: ButtonState, e?: MouseEvent) => void>> = new Map();
 
 	private _onWheelCB: Array<(event: WheelEvent) => void> = [];
 
@@ -209,7 +209,7 @@ class Mouse {
 	 * @param btn 按钮的名字/编号
 	 * @returns 
 	 */
-	button(btn: ButtonType | number): ButtonStatue {
+	button(btn: ButtonType | number): ButtonState {
 		if (typeof btn === "string") btn = BtnId[btn];
 		if (!this._btns.has(btn)) {
 			let state = {
@@ -220,7 +220,7 @@ class Mouse {
 		return this._btns.get(btn)!;
 	}
 
-	onButton(btn: string | number, cb: (btn: ButtonStatue, event?: MouseEvent) => void) {
+	onButton(btn: string | number, cb: (btn: ButtonState, event?: MouseEvent) => void) {
 		if (typeof btn === "string") btn = BtnId[btn];
 		if (!this._onBtnCB.has(btn)) {
 			this._onBtnCB.set(btn, []);

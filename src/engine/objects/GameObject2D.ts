@@ -44,7 +44,7 @@ export class GameObject2D extends GameObject {
 	}
 
 	override updateThreeData(p = 1): void {
-		if (this.three.destory) return;
+		if (this.three.destroy) return;
 
 		super.updateThreeData(p);
 		this._fixThreePosition();
@@ -62,7 +62,7 @@ export class GameObject2D extends GameObject {
 	}
 
 	set texture(tex: Texture | THREE.Texture | null) {
-		if (this.three.destory) return;
+		if (this.three.destroy) return;
 
 		if (tex instanceof THREE.Texture) {
 			if (this.three.material) {
@@ -84,7 +84,7 @@ export class GameObject2D extends GameObject {
 	 * 根据纹理尺寸缩放网格
 	 */
 	private _resizeMeshByTexture(): void {
-		if (this.three.destory || !this._texture || !this.three.object3d) return;
+		if (this.three.destroy || !this._texture || !this.three.object3d) return;
 
 		const tex = this._texture;
 		const unit = tex.pixelsPerUnit;
@@ -98,7 +98,7 @@ export class GameObject2D extends GameObject {
 	 * 修正网格位置（使底部贴地而非中心）
 	 */
 	private _fixThreePosition(): void {
-		if (this.three.destory || !this._texture || !this.three.object3d) return;
+		if (this.three.destroy || !this._texture || !this.three.object3d) return;
 
 		const tex = this._texture;
 		const height = tex.height * tex.repeat.y / tex.pixelsPerUnit;

@@ -110,7 +110,7 @@ export class GameMap extends BroadcastTarget {
   // ─── 对象管理 ─────────────────────────────────
 
   addObject(obj: GameObject): void {
-    if (obj.three.destory) return;
+    if (obj.three.destroy) return;
     if (obj.map && obj.map !== this) {
       (obj.map as GameMap).removeObject(obj);
     }
@@ -184,7 +184,7 @@ export class GameMap extends BroadcastTarget {
   }
 
   protected async _createSystems(): Promise<void> {
-    if (!this.definition) throw new Error('[GameMap:_createSystem] 加载 system 前需要先加载地图数据');
+    if (!this.definition) throw new Error('[GameMap:_createSystems] 加载 system 前需要先加载地图数据');
 
     if (this.definition.systems) {
       for (const sId of this.definition.systems) {
@@ -202,7 +202,7 @@ export class GameMap extends BroadcastTarget {
 
   // ─── 销毁 ─────────────────────────────────────
 
-  destory(): void {
+  destroy(): void {
     this.three.destory = true;
     this.entityManager.getAllEntities().forEach((e) => {
       this.entityManager.removeEntity(e);

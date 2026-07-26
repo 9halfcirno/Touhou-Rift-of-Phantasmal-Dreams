@@ -258,7 +258,7 @@ export class Entity extends GameObject2D {
   /** 移除组件 */
   removeComponent(type: string): boolean {
     if (!this.isAlive) {
-      console.error(`[Enttiy] 实体已被销毁, 无法调用该方法`);
+      console.error(`[Entity] 实体已被销毁, 无法调用该方法`);
       return false;
     }
     

@@ -31,7 +31,7 @@ export class Storage extends EventTarget {
 			throw new Error("[Storage] No available storage backend found.");
 		}
 		this.backend = new usable();
-		if (backends instanceof MemoryStorage) {
+		if (this.backend instanceof MemoryStorage) {
 			console.warn(`[Storage:init] 未找到持久化存储, 将采用内存存储`)
 			return false;
 		}
