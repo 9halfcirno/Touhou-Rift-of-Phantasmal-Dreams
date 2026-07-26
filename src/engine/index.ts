@@ -81,20 +81,6 @@ export const Component = { create: _createComponent, register: _registerComponen
 export { createComponent, registerComponent } from './ecs/index.js';
 export { System, Entity, EntityQuery, EntityManager, SystemManager } from './ecs/index.js';
 
-// ─── 组件（工厂函数） ───────────────────────────
-export {
-  createHealth,
-  createSpeed,
-  createFamily,
-  createPlayerControls,
-  createBullet,
-} from '../game/components/index.js';
-export {
-  createHitbox,
-  createMaxLifeTime,
-  createDisplay,
-} from './components/index.js';
-
 // ─── 系统 ───────────────────────────────────────
 export {
   MovementSystem,
@@ -114,9 +100,6 @@ export { GameSplicingMap } from '../game/map/GameSplicingMap.js';
 
 // ─── 输入 ───────────────────────────────────────
 export {
-  KeyboardInput,
-  MouseInput,
-  PointerInput,
   InputLayer,
   KeyBindManager
 } from './input/index.js';

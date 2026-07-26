@@ -45,7 +45,7 @@ export class PlayerControlsSystem extends System {
 		const d = input.keyboard.key('d').down;
 
 		for (const entity of entities) {
-			const speed = entity.getComponentValue('th:speed') || 0;
+			const speed = entity.getComponent('th:speed')?.data?.value || 0;
 
 			const dir = DIR[`${w ? 'w' : ''}${a ? 'a' : ''}${s ? 's' : ''}${d ? 'd' : ''}`];
 

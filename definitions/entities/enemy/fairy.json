@@ -7,7 +7,9 @@
 		"th:hp": {
 			"hp": 1
 		},
-		"th:speed": 0.25,
+		"th:speed": {
+			"value": 0.5
+		},
 		"th:hitbox": {
 			"shape": "box",
 			"width": 1.6,

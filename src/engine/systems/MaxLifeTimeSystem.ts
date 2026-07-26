@@ -17,7 +17,7 @@ export class MaxLifeTimeSystem extends System {
 
   override update({ entities, frame }: SystemUpdateContext): void {
     for (const entity of entities) {
-      const time = entity.getComponentValue('th:max_life_time');
+      const time = entity.getComponent('th:max_life_time')?.data?.time;
       const spawnTime = entity.spawnTime;
 
       if (typeof time === 'number' && frame - spawnTime > time) {

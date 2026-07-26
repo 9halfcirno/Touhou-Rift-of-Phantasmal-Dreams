@@ -1,6 +1,8 @@
 import * as TH from '../engine/index.js';
 import * as THREE from 'three';
 import { InputLayer } from '../engine/input/InputLayer.js';
+import "./components"
+import "./systems"
 
 // ─── 窗口配置 ───────────────────────────────────
 
@@ -181,7 +183,7 @@ async function init() {
 	debugInput.keyboard.onKey('r', () => {
 		if (mainMap !== game.scene.currentMap) {
 			game.scene.removeGameMap(mainMap);
-			mainMap.destory();
+			mainMap.destroy();
 		}
 	});
 

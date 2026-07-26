@@ -7,8 +7,12 @@
 			"size": 0.6,
 			"texture": "th:texture=bullet.小玉"
 		},
-		"th:speed": 0.5,
-		"th:max_life_time": 200,
+		"th:speed": {
+			"value": 0.5
+		},
+		"th:max_life_time": {
+			"time": 250
+		},
 		"th:hitbox": {
 			"shape": "circle",
 			"r": 0.4,

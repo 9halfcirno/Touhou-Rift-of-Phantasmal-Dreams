@@ -4,7 +4,9 @@
 	"module": "th:model=game_2d",
 
 	"components": {
-		"th:speed": 0.5,
+		"th:speed": {
+			"value": 0.5
+		},
 		"th:hp": {
 			"hp": 5,
 			"maxHp": 9
