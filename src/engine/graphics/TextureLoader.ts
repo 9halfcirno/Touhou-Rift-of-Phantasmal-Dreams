@@ -133,3 +133,5 @@ export const TextureLoader = {
     }
   },
 };
+
+TextureLoader.load("th:texture=error")
