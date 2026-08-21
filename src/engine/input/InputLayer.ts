@@ -1,11 +1,8 @@
 import * as THREE from 'three';
 
-import { GameCamera } from '@engine/objects/GameCamera.ts';
-import { GameMap } from '@engine/map/index.ts';
 import { uuid } from '@engine/utils/uuid.ts';
 import type { InputStack } from './InputStack.js';
-import { NodeMaterial } from 'three/webgpu';
-import { Position } from '@engine/math/Position.ts';
+
 
 export interface KeyState {
 	down: boolean;
@@ -283,44 +280,6 @@ class Mouse {
 
 	handleWheel(e: WheelEvent) {
 		this._handleOnWheel(e);
-	}
-
-	// 计算地图内坐标用, pim是position in map的缩写
-	private _pim_raycaster = new THREE.Raycaster()
-	private _pim_intersectionPoint = new THREE.Vector3()
-	private _pim_mouse = new THREE.Vector2()
-	/**
-	 * 计算鼠标在地图平面上的投影位置
-	 */
-	positionInMap(
-		camera: GameCamera,
-		map: GameMap,
-	): Position | null {
-		const rect = this.domElement?.getBoundingClientRect() || {
-			x: 0,
-			y: 0,
-			width: window.innerWidth,
-			height: window.innerHeight,
-		};
-
-		this._pim_mouse.x = (this.x / rect.width) * 2 - 1;
-		this._pim_mouse.y = -(this.y / rect.height) * 2 + 1;
-
-		this._pim_raycaster.setFromCamera(this._pim_mouse, camera.three.camera);
-
-		// Mesh 检测
-		if (map.three.ground instanceof THREE.Mesh) {
-			const intersects = this._pim_raycaster.intersectObject(map.three.ground);
-			return intersects.length > 0 ? new Position(...intersects[0]!.point) : null;
-		}
-
-		// Plane 检测
-		const pos = this._pim_raycaster.ray.intersectPlane(map.three.ground, this._pim_intersectionPoint);
-		if (pos) {
-			this._pim_intersectionPoint.set(pos.x, pos.y, pos.z);
-			return new Position(...this._pim_intersectionPoint);
-		}
-		return null;
 	}
 }
 

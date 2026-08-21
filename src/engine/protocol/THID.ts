@@ -1,5 +1,3 @@
-import type { ParsedTHID } from '../core/types.js';
-
 /**
  * thid 解析器
  *
@@ -22,7 +20,7 @@ export const THID = {
    *   THID.parse("th:character/reimu")
    *   // => { namespace: "th", type: null, id: "character/reimu" }
    */
-  parse(str: string): ParsedTHID {
+  parse(str: string) {
     const match = str.match(ID_REGEX);
     if (!match) {
       throw new Error(`[THID.parse] 无法解析的thid: "${str}"`);
@@ -41,5 +39,3 @@ export const THID = {
     return ID_REGEX.test(str);
   },
 } as const;
-
-export type { ParsedTHID };

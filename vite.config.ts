@@ -9,18 +9,10 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, 'src'),
       '@engine': path.resolve(__dirname, 'src/engine'),
-      '@objects': path.resolve(__dirname, 'src/engine/objects'),
-      '@graphics': path.resolve(__dirname, 'src/engine/graphics'),
-      '@input': path.resolve(__dirname, 'src/engine/input'),
-      '@math': path.resolve(__dirname, 'src/engine/math'),
-      '@resources': path.resolve(__dirname, 'src/resources'),
-      '@managers': path.resolve(__dirname, 'src/engine/managers'),
-      '@utils': path.resolve(__dirname, 'src/engine/utils'),
-      '@configs': path.resolve(__dirname, 'src/engine/configs'),
+      '@storage': path.resolve(__dirname, 'src/engine/storage'),
     },
   },
 
-  // 当前目录作为静态资源根，/assets/* 和 /definitions/* 可直访
   publicDir: './public',
 
   server: {

@@ -1,11 +1,7 @@
-import { Config } from '../configs/Config.js';
-
 /**
- * 可变帧率渲染循环
  *
- * 使用 requestAnimationFrame 驱动，支持 max_fps 限制。
+ * 使用 requestAnimationFrame 驱动
  *
- * 迁移自 code/render_system.js
  */
 export class RenderSystem {
   frame = 0;

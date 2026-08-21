@@ -1,24 +1,22 @@
-import { GameScene } from './GameScene.js';
 import { TickSystem } from './TickSystem.js';
 import { RenderSystem } from './RenderSystem.js';
 
 import { InputStack } from '@engine/input/InputStack.js';
-import { GameUI } from './GameUI.js';
 import { Storage } from '@engine/storage/Storage.js';
 import { Setting } from './Setting.js';
 import { KeyBindManager } from '@engine/input/KeyBindManager.js';
+import { GameScene } from './GameScene.js';
+import { EngineError } from '../errors/EngineError.js';
 
 /**
  * 游戏入口类
- *
- * 整合 Scene、Tick、Render、输入。
- * 迁移自 code/Game.js
  */
 export class Game {
-	readonly scene: GameScene;
-	readonly ui: GameUI;
 	readonly TickSystem: TickSystem;
 	readonly RenderSystem: RenderSystem;
+
+	readonly scene: GameScene;
+
 	readonly InputStack: InputStack;
 	readonly KeyBindManager = new KeyBindManager();
 	readonly storage: Storage = new Storage();
@@ -29,38 +27,21 @@ export class Game {
 	private _afterTickCallbacks: Array<(ctx: { frame: number; game: Game }) => void> = [];
 	private _afterRenderCallbacks: Array<(ctx: { frame: number; progress: number }) => void> = [];
 
-	constructor(public config: {
-		width: number;
-		height: number;
-		runPath: string;
-	}) {
+	constructor() {
 		this.domElement = document.createElement('div');
 		let domId = `THGame`;
 		this.domElement.id = domId;
 		this.domElement.style.position = "relative";
 
-		this.scene = new GameScene({
-			width: config.width,
-			height: config.height,
-			game: this
-		});
-
-
-		let uiCanvas = document.createElement("canvas");
-		this.ui = new GameUI({
-			width: this.config.width,
-			height: this.config.height,
-			game: this,
-			canvas: uiCanvas
-		});
-		this.domElement.append(this.scene.domElement, this.ui.domElement);
-
 
 		this.InputStack = new InputStack(this.domElement);
 		this.KeyBindManager.connect(this.InputStack.bottom)
 
-		this.TickSystem = new TickSystem();
+		this.TickSystem = new TickSystem({ tps: 25 });
 		this.RenderSystem = new RenderSystem();
+
+		this.scene = new GameScene(this);
+		this.domElement.append(this.scene.canvas);
 
 
 		this._bindEvents();
@@ -68,11 +49,10 @@ export class Game {
 
 	async init() {
 		if (this._inited) {
-			console.error(`[Game] 已经初始化, 无需再次调用该方法`)
+			console.error(`[Game.init] 已经初始化, 无需再次调用该方法`)
 		}
-		await this.scene.init()
-		await this.ui.init(this)
-		this.domElement.append(this.ui.domElement as HTMLElement);
+
+		await this.scene.init();
 
 		await this.storage.init();
 		await this.setting.load(`setting.main`);
@@ -88,7 +68,7 @@ export class Game {
 
 	run(): void {
 		if (!this._inited) {
-			throw new Error(`[Game:run] 尚未初始化, 请先调用 game.init()`)
+			throw new EngineError("Game", "尚未初始化, 请先调用init方法")
 		}
 		this.startRender();
 		this.startTick();
@@ -99,7 +79,8 @@ export class Game {
 	}
 
 	private tick(): void {
-		this.scene.update({ frame: this.TickSystem.frame, game: this });
+		this.scene.update();
+		
 		for (const f of this._afterTickCallbacks) {
 			f?.({ frame: this.TickSystem.frame, game: this });
 		}
@@ -114,8 +95,7 @@ export class Game {
 	}
 
 	private render(): void {
-		this.scene.render({ progress: this.TickSystem.tickP });
-		this.ui.render();
+		this.scene.render(this.TickSystem.tickP);
 		for (const f of this._afterRenderCallbacks) {
 			f?.({ frame: this.RenderSystem.frame, progress: this.TickSystem.tickP });
 		}
@@ -159,19 +139,10 @@ export class Game {
 			stageHeight = maxWidth / stageAspect;
 		}
 
-		this.scene.updateSize({
-			aspect: stageAspect,
-			width: stageWidth,
-			height: stageHeight
-		});
-		this.ui.updateSize({
-			aspect: stageAspect,
-			width: stageWidth,
-			height: stageHeight
-		});
-
 		this.domElement.style.width = `${stageWidth}px`;
 		this.domElement.style.height = `${stageHeight}px`;
+
+		this.scene.updateSize(stageWidth, stageHeight)
 	}
 
 	async $debug(opts: {
@@ -182,6 +153,7 @@ export class Game {
 		globalVar?: boolean;
 	} = {}) {
 		if (opts.console && window.navigator.platform !== "Win32") await import("eruda").then((module) => module.default.init())
+		
 		opts.scene && this.scene.$debug();
 		
 		if (opts.debugDiv) {
@@ -228,7 +200,7 @@ export class Game {
 		}
 	}
 
-	$addDebugItem(name: string, func: (game?: Game) => string | number | boolean): () => void {
+	$addDebugItem(name: string, func: (game: Game) => string | number | boolean): () => void {
 		let span = document.createElement("span");
 		span.style.whiteSpace = "pre-warp";
 		span.style.display = "block";

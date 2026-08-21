@@ -1,173 +1,54 @@
-import * as THREE from 'three';
-import { Position, Vector2 } from '../math/Position.ts';
-import { uuid } from '@engine/utils/uuid.ts';
-import { type GameMap } from '@engine/map/index.ts';
-import { BroadcastTarget } from '@engine/broadcast/index.ts';
+import { Object3D } from "three";
+import { Position } from "../math/Position";
+import { uuid } from "../utils/uuid";
+import { type GameMap } from "../maps/GameMap";
 
-/**
- * 游戏对象基类
- *
- * 所有可显示对象的共同基类。维护游戏坐标（Position）、
- * Three.js 对象引用、以及帧间插值状态。
- *
- * 迁移自 code/game_object/game_object.js
- */
-export class GameObject extends BroadcastTarget {
-	// ─── Three.js ─────────────────────────────────
+export class GameObject {
+	object3d: Object3D | null = null;
+	map: GameMap | null = null;
+	position = new Position(0, 0, 0);
+	uuid = uuid();
+	destroyed: boolean = false;
 
-	readonly three: {
-		object3d: THREE.Object3D | null;
-		geometry?: THREE.BufferGeometry;
-		material?: THREE.Material;
-		destroy?: boolean;
-	};
-
-	// ─── 坐标 ─────────────────────────────────────
-
-	/** 当前游戏坐标 */
-	position: Position;
-
-	/** 上一帧坐标（用于插值） */
-	protected _originPos: Position;
-	private _map: GameMap | null = null;
-
-	clearTweenPos() {
-		this._originPos.copy(this.position)
+	constructor(object3d?: Object3D) {
+		// 设置Object3D
+		this.object3d = object3d || null;
+		this.snapshot();
 	}
 
-	/** 插值目标坐标（缓存，避免每帧 new） */
-	private _tweenTargetPos: Position;
 
-	/**
-	 * 游戏内旋转（x = yaw 水平, y = pitch 垂直）
-	 */
-	rotation: THREE.Vector2;
-
-	// ─── 标识 ─────────────────────────────────────
-
-	/** 唯一标识 */
-	readonly uuid: string;
-
-	static SharedBoxMesh: THREE.Mesh<THREE.BoxGeometry, THREE.MeshBasicMaterial, THREE.Object3DEventMap>;
-
-
-	/** 所在 GameMap（由 GameMap.addObject 设置） */
-	get map(): GameMap | null {
-		return this._map;
-	};
-
-	set map(value: GameMap | null) {
-		this._map = value;
-		this.parent = value;
+	private last = {
+		position: this.position.clone(),
 	}
 
-	// ─── 构造函数 ─────────────────────────────────
-
-	constructor(params: {
-		object3d?: THREE.Object3D | null;
-		mesh?: THREE.Mesh | null;
-		position?: Position;
-		rotation?: THREE.Vector2;
-	} = {}) {
-		super();
-		this.three = {
-			object3d: params.object3d ?? params.mesh ?? null,
-		};
-
-		this.position = params.position?.clone() ?? new Position();
-		this._originPos = new Position(this.position.x, this.position.y, this.position.z);
-		this._tweenTargetPos = new Position(this.position.x, this.position.y, this.position.z);
-
-		this.rotation = params.rotation?.clone() ?? new Vector2(0, 0);
-		this.uuid = uuid();
-
-		this.updateThreeData(1);
-
-		// 设置 Three.js 元数据
-		if (this.three.object3d) {
-			this.three.object3d.name = this.uuid;
-			this.three.object3d.castShadow = true;
-			this.three.object3d.receiveShadow = true;
-		}
-	}
-
-	// ─── 坐标操作 ─────────────────────────────────
-
-	/**
-	 * 设置游戏坐标，自动保存上一帧位置用于插值
-	 */
-	setPosition(x: number, y: number, z: number): void {
-		this._originPos.copy(this.position);
-		this.position.set(x, y, z);
+	update(map: GameMap) {
+		if (this.destroyed) return;
+		this.snapshot();
 	}
 
 	/**
-	 * 将游戏坐标同步到 Three.js（带插值）
-	 *
-	 * @param p 插值因子 0~1
+	 * 创建快照
 	 */
-	updateThreeData(p = 1): void {
-		p = Math.min(p, 1);
-		const object3d = this.three.object3d;
-		if (!object3d) return;
-
-		object3d.position.copy(this.tweenPosition(p).toTHREE());
-	}
-
-	/** 渲染帧插值回调（供 GameMap.tweenThree 调用） */
-	tweenThree(p: number): void {
-		this.updateThreeData(p);
+	snapshot() {
+		this.last.position.copy(this.position);
 	}
 
 	/**
-	 * 计算插值坐标（游戏坐标系）
+	 * 使物体在渲染时进行渲染插值
+	 * @param alpha 插值数值, 范围0-1
 	 */
-	tweenPosition(p: number): Position {
-		const to = this.position;
-		const org = this._originPos;
-
-		this._tweenTargetPos.set(
-			org.x + (to.x - org.x) * p,
-			org.y + (to.y - org.y) * p,
-			org.z + (to.z - org.z) * p,
+	lerp(alpha: number) {
+		if (alpha > 1) alpha = 1;
+		this.object3d?.position.lerpVectors(
+			this.last.position,
+			this.position,
+			alpha
 		);
-
-		return this._tweenTargetPos;
+		if (this.object3d) this.object3d.position.z *= -1;
 	}
 
-	// ─── 纹理更新（子类覆写）─────────────────────
-
-	updateTexture(_tex: unknown, _opts?: unknown): void {
-		// 由子类实现
-	}
-
-	setObject3D(obj: THREE.Object3D) {
-		let par = this.three.object3d?.parent;
-		this.three.object3d?.removeFromParent();
-		this.three.object3d = obj;
-		par && par.add(obj);
-	}
-
-	// ─── 销毁 ─────────────────────────────────────
-
-	protected dispose(): void {
-		if (this.three.geometry && !this.three.geometry.userData.shared) {
-			this.three.geometry.dispose();
-		}
-
-		// 从地图中移除
-		if (this.map && typeof (this.map as GameMap).removeObject === 'function') {
-			(this.map as GameMap).removeObject(this);
-		}
-		this.three.object3d?.removeFromParent(); // 确保彻底从场景中移除
-
-		this.three.object3d = null;
-		this.three.destroy = true;
+	destroy() {
+		this.map?.remove(this); // 转发到地图移除
+		this.destroyed = true;
 	}
 }
-
-GameObject.SharedBoxMesh = new THREE.Mesh(
-	new THREE.BoxGeometry(1, 1, 1),
-	new THREE.MeshBasicMaterial(),
-)
-GameObject.SharedBoxMesh.userData.shared = true;

@@ -36,7 +36,7 @@
       "@engine/*": ["./src/engine/*"],
       "@core/*": ["./src/engine/core/*"],
       "@objects/*": ["./src/engine/objects/*"],
-      "@graphics/*": ["./src/engine/graphics/*"],
+      "@textures/*": ["./src/engine/textures/*"],
       "@input/*": ["./src/engine/input/*"],
       "@math/*": ["./src/engine/math/*"],
       "@protocol/*": ["./src/engine/protocol/*"],
@@ -51,6 +51,6 @@
     /* 跳过库检查 */
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "src/engine/math"],
   "exclude": ["node_modules"]
 }
