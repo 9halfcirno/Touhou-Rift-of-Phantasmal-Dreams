@@ -1,5 +1,5 @@
 /**
- *
+ * 渲染系统
  * 使用 requestAnimationFrame 驱动
  *
  */

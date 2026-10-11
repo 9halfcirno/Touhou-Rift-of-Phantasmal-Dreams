@@ -1,9 +1,4 @@
 
-// --- 前置库 -----------------------------------
-import '@pixi/layout';
-import '@pixi/layout/devtools'
-
-
 // ─── 核心引擎 ───────────────────────────────────
 export { Game } from './core/Game.js';
 export { TickSystem } from './core/TickSystem.js';

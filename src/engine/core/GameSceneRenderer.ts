@@ -1,7 +1,7 @@
-import { GameCamera } from "../objects";
 import * as THREE from "three";
 import { EffectComposer, Pass } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { WebGLNodesHandler } from "three/addons/tsl/WebGLNodesHandler.js";
 import { WebGPURenderer } from "three/webgpu";
 
 export class GameSceneRenderer {
@@ -17,17 +17,17 @@ export class GameSceneRenderer {
 	domElement: HTMLCanvasElement;
 
 	renderMode: "normal" | "composer" = "normal";
-	constructor(scene: THREE.Scene, camera: THREE.Camera | GameCamera) {
-		if (camera instanceof GameCamera) camera = camera.camera;
-
-		this.renderer = "webgl" === "webgl"
-			? new THREE.WebGLRenderer({ antialias: true })
-			: new WebGPURenderer({ antialias: true })
+	constructor(scene: THREE.Scene, camera: THREE.Camera, useWebGPU = false) {
+		this.renderer = useWebGPU
+			? new WebGPURenderer({ antialias: true })
+			: new THREE.WebGLRenderer({ antialias: true })
 		this.renderer.setClearColor(new THREE.Color(0x000000));
 		this.renderer.setPixelRatio(window.devicePixelRatio);
 		this.domElement = this.renderer.domElement;
 
 		if (this.renderer instanceof THREE.WebGLRenderer) {
+			// 让WebGLRenderer能编译TSL节点材质, 为将来切换WebGPURenderer铺路
+			this.renderer.setNodesHandler(new WebGLNodesHandler());
 			this.composer = new EffectComposer(this.renderer);
 			this.renderPass = new RenderPass(scene, camera)
 			this.composer.addPass(this.renderPass);
@@ -57,8 +57,7 @@ export class GameSceneRenderer {
 
 	get camera(): THREE.Camera { return this._camera }
 
-	set camera(cam: THREE.Camera | GameCamera) {
-		if (cam instanceof GameCamera) cam = cam.camera;
+	set camera(cam: THREE.Camera) {
 		this._camera = cam;
 		this.renderPass && (this.renderPass.camera = cam);
 	}
