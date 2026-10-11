@@ -1,4 +1,3 @@
-import { defaultSetting } from "@engine/configs/defaultSetting";
 import { Storage } from "@engine/storage";
 
 export type SettingValue = string | number | boolean | null;
@@ -10,7 +9,7 @@ export type SettingChangeObject = {
 
 export class Setting {
 	private storage: Storage;
-	private kv: Map<string, SettingValue> = new Map(Object.entries(defaultSetting));
+	private kv: Map<string, SettingValue> = new Map();
 
 	private onChangeCB: Map<string, Array<(change: SettingChangeObject) => void>> = new Map();
 
@@ -18,14 +17,25 @@ export class Setting {
 		this.storage = storage;
 	}
 
-	set(key: keyof typeof defaultSetting, value: SettingValue) {
-		let old = this.get(key);
+	set(key: string, value: SettingValue) {
+		const old = this.kv.get(key) ?? null;
 		this.kv.set(key, value);
-		if (old !== value) this._handleChange(key, old || null, this.get(key)!);
+		if (old !== value) this._handleChange(key, old, value);
 	}
 
-	get(key: keyof typeof defaultSetting): SettingValue | undefined {
-		return this.kv.get(key) || defaultSetting[key];
+	get(key: string): SettingValue | undefined {
+		return this.kv.get(key);
+	}
+
+	/**
+	 * 补齐缺失的键, 不触发onChange
+	 *
+	 * 默认值表由游戏侧提供, 引擎不内置任何设置项。
+	 */
+	setDefaults(defaults: Record<string, SettingValue>) {
+		for (const key in defaults) {
+			if (!this.kv.has(key)) this.kv.set(key, defaults[key]);
+		}
 	}
 
 	onChange(key: string, callback: (change: SettingChangeObject) => void) {
@@ -64,7 +74,10 @@ export class Setting {
 		try {
 			let obj = JSON.parse(file);
 
-			this.kv = new Map(Object.entries(obj));
+			// 合并而非替换, 让游戏侧预设的默认值在存档缺键时仍然生效
+			for (const [key, value] of Object.entries(obj)) {
+				this.kv.set(key, value as SettingValue);
+			}
 		} catch (e) {
 			console.error("[Setting] 解析 setting.json 失败:", e);
 		}
