@@ -1,4 +1,4 @@
-import { GameObject } from "@engine/objects";
+import { GameObject } from "@engine/world";
 import { uuid } from "@engine/utils/uuid";
 
 export class Broadcast {

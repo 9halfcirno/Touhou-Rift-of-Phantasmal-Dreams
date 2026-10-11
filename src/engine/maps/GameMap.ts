@@ -1,18 +1,29 @@
-import { Group } from "three";
-import { GameObject } from "../objects";
+import { GameObject } from "../world/GameObject";
+import { MotionStore } from "../world/MotionStore";
 import { uuid } from "../utils/uuid";
 import { GameScene } from "../core/GameScene";
+import { type GameCamera } from "../core/GameCamera";
+
+/** 地图装饰物的纯数据描述, 几何体由渲染层构建 */
+export type MapDecor = {
+	ground?: { width: number; height: number };
+}
 
 export class GameMap {
 	objects = new Map<string, GameObject>();
-	objectGroup = new Group();
-	group = new Group();
+	motion = new MotionStore();
+	decor?: MapDecor;
+	/**
+	 * 地图自带的相机
+	 *
+	 * 省略时GameScene回退到它的默认相机。地图可通过修改这份数据操控镜头。
+	 */
+	camera: GameCamera | null = null;
 
 	uuid = uuid();
 
-	constructor() {
-		this.group.add(this.objectGroup);
-	}
+	onObjectAdded: ((obj: GameObject) => void) | null = null;
+	onObjectRemoved: ((obj: GameObject) => void) | null = null;
 
 	/**
 	 * 将游戏对象添加进地图
@@ -22,8 +33,10 @@ export class GameMap {
 		this.objects.set(object.uuid, object);
 		if (object.map !== this) object.map?.remove(object); // 先移除
 		object.map = this;
-		// 有才添加
-		object.object3d && this.objectGroup.add(object.object3d);
+
+		this.motion.create(object.uuid);
+		this.motion.set(object.uuid, object.position.x, object.position.y, object.position.z);
+		this.onObjectAdded?.(object);
 	}
 
 	/**
@@ -36,35 +49,26 @@ export class GameMap {
 			object = this.objects.get(object)!;
 		}
 		if (!this.objects.has(object.uuid)) return; // 没有映射就返回
+
 		this.objects.delete(object.uuid); // 移除映射
 		object.map = null; // 移除引用
-		let obj = object.object3d;
-		if (obj) {
-			this.objectGroup.remove(obj);
-		}
+		this.onObjectRemoved?.(object);
+		this.motion.destroy(object.uuid);
 	}
 
-	enter(scene: GameScene) { 
-		scene.scene.add(this.group)
+	enter(scene: GameScene) {
+		scene.renderLayer.attach(this);
 	}
-	
+
 	exit(scene: GameScene) {
-		scene.scene.remove(this.group)
+		scene.renderLayer.detach();
 	}
 
 	update() {
+		this.motion.snapshot();
 		for (let [_, obj] of this.objects) {
-			obj.update(this)
-		}
-	}
-
-	/**
-	 * 对地图中GameObject进行渲染插值
-	 * @param alpha 插值数值
-	 */
-	lerp(alpha: number) {
-		for (let [_, obj] of this.objects) {
-			obj.lerp(alpha)
+			obj.update(this);
+			this.motion.set(obj.uuid, obj.position.x, obj.position.y, obj.position.z);
 		}
 	}
 }
