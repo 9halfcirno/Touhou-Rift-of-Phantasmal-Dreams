@@ -6,6 +6,7 @@ import { Storage } from '@engine/storage/Storage.js';
 import { Setting } from './Setting.js';
 import { KeyBindManager } from '@engine/input/KeyBindManager.js';
 import { GameScene } from './GameScene.js';
+import { AudioSystem } from '../audio/AudioSystem.js';
 import { EngineError } from '../errors/EngineError.js';
 
 /**
@@ -14,6 +15,7 @@ import { EngineError } from '../errors/EngineError.js';
 export class Game {
 	readonly TickSystem: TickSystem;
 	readonly RenderSystem: RenderSystem;
+	readonly AudioSystem = new AudioSystem();
 
 	readonly scene: GameScene;
 
@@ -96,6 +98,10 @@ export class Game {
 
 	private render(): void {
 		this.scene.render(this.TickSystem.tickP);
+		// 听点落在生效相机的跟随目标上: 逻辑相机里它已是three空间坐标, 也不吃屏幕震动。
+		// 用当前值而不是插值后的view, 免得调试用的free镜头把听点冻在原地;
+		// 25tps的台阶由Web Audio自己的ramp抹平。
+		this.AudioSystem.setListenerPose(this.scene.activeCamera.target);
 		for (const f of this._afterRenderCallbacks) {
 			f?.({ frame: this.RenderSystem.frame, progress: this.TickSystem.tickP });
 		}
@@ -115,6 +121,11 @@ export class Game {
 		window.addEventListener("resize", () => {
 			this.updateGameSize();
 		})
+
+		// 浏览器只认用户手势, 手势之前音频上下文是suspended、整个图都哑火(流式模式同样, 因为元素输出被接进了图)
+		window.addEventListener("pointerdown", () => void this.AudioSystem.unlock(), { once: true });
+		this.InputStack.bottom.keyboard.onKey("all", () => void this.AudioSystem.unlock());
+
 		this.setting.onChange("window.full_screen", (s) => {
 			if (s.value === true) {
 				this.domElement.requestFullscreen();
