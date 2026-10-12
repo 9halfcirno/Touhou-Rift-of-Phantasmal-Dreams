@@ -31,10 +31,27 @@ export class MotionStore {
 	set(id: string, x: number, y: number, z: number): void {
 		const slot = this.index.get(id);
 		if (slot === undefined) return;
+		this.write(this.cur, slot, x, y, z);
+	}
+
+	/**
+	 * 瞬移: 同时写入prev与cur
+	 *
+	 * 只写cur的话, 渲染帧会在旧位置与新位置之间插值, 表现为一条高速拖影。
+	 * 出生定位也应走这里, 否则新对象会从上一个占用该槽位的对象的位置飞出来。
+	 */
+	teleport(id: string, x: number, y: number, z: number): void {
+		const slot = this.index.get(id);
+		if (slot === undefined) return;
+		this.write(this.cur, slot, x, y, z);
+		this.write(this.prev, slot, x, y, z);
+	}
+
+	private write(buf: Float32Array, slot: number, x: number, y: number, z: number): void {
 		const base = slot * 3;
-		this.cur[base] = x;
-		this.cur[base + 1] = y;
-		this.cur[base + 2] = z;
+		buf[base] = x;
+		buf[base + 1] = y;
+		buf[base + 2] = z;
 	}
 
 	/** 在逻辑tick开始时调用, 把当前值固化为上一帧值 */
