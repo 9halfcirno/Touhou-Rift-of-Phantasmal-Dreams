@@ -40,7 +40,9 @@ export class AnimationAsset {
 	switch(name: string) {
 		const clip = this.asset.atlas.clips[name];
 		if (!clip) {
-			throw new EngineError("AnimationAsset", "尝试切换到不存在的动画: " + name);
+			console.warn(`[AnimationAsset/switch] 尝试切换到不存在的动画: ${name}`);
+			return;
+			// throw new EngineError("AnimationAsset", "尝试切换到不存在的动画: " + name);
 		}
 		this.current = clip;
 		this.currentName = name;
