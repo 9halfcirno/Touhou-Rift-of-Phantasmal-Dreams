@@ -53,7 +53,14 @@ export class DiscreteVisualBackend implements VisualBackend {
 			color: 0xaaaaaa,
 			transparent: true
 		});
-		if (source.blend === "add") material.blending = AdditiveBlending;
+		if (source.blend === "add") {
+			// 叠加色不会遮暗背景, 让它写深度只会错误地挡住后面的对象
+			material.blending = AdditiveBlending;
+			material.depthWrite = false;
+		} else {
+			// 整块矩形都在写深度, 不设alphaTest会让贴图透明区域也把身后的对象剔除掉
+			material.alphaTest = 0.5;
+		}
 
 		const tex = glTextures.acquireInstance(source.asset);
 		material.map = tex;

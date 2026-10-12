@@ -1,6 +1,7 @@
 import {
 	AdditiveBlending,
 	DynamicDrawUsage,
+	Euler,
 	Group,
 	InstancedBufferAttribute,
 	InstancedMesh,
@@ -15,7 +16,7 @@ import { attribute, texture, uv } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { TextureAsset, UvRect } from "../media";
 import { MotionStore } from "../world/MotionStore";
-import { PIXELS_PER_UNIT } from "./constants";
+import { PIXELS_PER_UNIT, SPRITE_TILT_X } from "./constants";
 import { glTextures } from "./GLTextureRegistry";
 import { BlendMode, VisualBackend, VisualSource } from "./VisualBackend";
 
@@ -36,7 +37,9 @@ type Batch = {
 	cursor: number;
 };
 
-const IDENTITY = new Quaternion();
+const TILT_QUAT = new Quaternion().setFromEuler(new Euler(SPRITE_TILT_X, 0, 0));
+const TILT_COS = Math.cos(SPRITE_TILT_X);
+const TILT_SIN = Math.sin(SPRITE_TILT_X);
 
 /**
  * 实例化渲染后端
@@ -85,7 +88,11 @@ export class InstancedVisualBackend implements VisualBackend {
 				source.asset.height * rect.h / PIXELS_PER_UNIT,
 				1
 			);
-			this.scratchMatrix.compose(this.scratchPos, IDENTITY, this.scratchScale);
+			// 倾斜绕几何中心发生, 补偿半个高度才能让quad底部落在逻辑坐标上
+			const halfHeight = this.scratchScale.y / 2;
+			this.scratchPos.y += halfHeight * TILT_COS;
+			this.scratchPos.z += halfHeight * TILT_SIN;
+			this.scratchMatrix.compose(this.scratchPos, TILT_QUAT, this.scratchScale);
 			batch.mesh.setMatrixAt(slot, this.scratchMatrix);
 
 			const uvBase = slot * 4;
