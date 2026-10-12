@@ -1,6 +1,8 @@
 node_modules/
 dist/
 
+.vscode/settings.json
+
 # agent config dir
 .deepseek/
 .codewhale/
