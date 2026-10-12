@@ -1,4 +1,4 @@
-import { AxesHelper, GridHelper, PerspectiveCamera, Scene } from "three";
+import { AxesHelper, GridHelper, PerspectiveCamera, Scene, Vector3 } from "three";
 import { GameSceneRenderer } from "./GameSceneRenderer";
 import { type Game } from "./Game";
 import { GameMap } from "../maps/GameMap";
@@ -7,6 +7,8 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { LayeredVisualBackend } from "../render/LayeredVisualBackend";
 import { MapRenderLayer } from "../render/MapRenderLayer";
 import { GameCamera } from "./GameCamera";
+import { Position } from "../math/Position";
+import { type Vector2Like } from "../math/types";
 
 export class GameScene {
 	scene = new Scene();
@@ -15,7 +17,7 @@ export class GameScene {
 	renderer = new GameSceneRenderer(this.scene, this.renderCamera, true);
 	renderLayer = new MapRenderLayer(new LayeredVisualBackend());
 
-	/** 地图未提供相机时使用的相机 */
+	/** 尚未进入任何地图时使用的相机 */
 	defaultCamera = new GameCamera();
 	/** free时逻辑相机不再驱动渲染相机, 供调试轨道控制使用 */
 	cameraControlMode: "logic" | "free" = "logic";
@@ -36,14 +38,16 @@ export class GameScene {
 		this.syncRenderCamera(1); // 渲染相机从默认相机姿态起步
 	}
 
-	/** 当前生效的相机: 地图相机优先, 无则回退默认相机 */
+	/** 当前生效的相机: 进入地图后用地图相机, 否则用默认相机 */
 	get activeCamera(): GameCamera {
 		return this.currentMap?.camera ?? this.defaultCamera;
 	}
 
 	update() {
-		this.activeCamera.snapshot();
+		const camera = this.activeCamera;
+		camera.snapshot();
 		this.currentMap?.update();
+		camera.update(this.currentMap);
 	}
 
 	render(alpha: number) {
@@ -65,6 +69,8 @@ export class GameScene {
 		cam.lookAt(view.target.x, view.target.y, view.target.z);
 		// lookAt每帧重置朝向, 故这里的滚转不会逐帧累积
 		if (view.roll !== 0) cam.rotateZ(view.roll);
+		// 晃动沿相机右/上轴平移施加: 只挪视口, 不转镜头
+		if (view.shake.x !== 0 || view.shake.y !== 0) cam.translateX(view.shake.x).translateY(view.shake.y);
 
 		if (cam.fov !== view.fov || cam.near !== src.near || cam.far !== src.far) {
 			cam.fov = view.fov;
@@ -78,6 +84,34 @@ export class GameScene {
 		this.renderer.setSize(width, height);
 		this.renderCamera.aspect = width / height;
 		this.renderCamera.updateProjectionMatrix();
+	}
+
+	private _pickPoint = new Vector3();
+
+	/**
+	 * 把屏幕NDC坐标投到地面(y=0)上, 返回逻辑坐标
+	 *
+	 * 用renderCamera而不是逻辑相机: 震屏偏移与调试轨道都只作用在渲染相机上,
+	 * 只有它才能保证"点哪打哪"落在玩家看到的那个像素上。
+	 * @param ndc 归一化设备坐标, x/y均为[-1,1]
+	 * @param out 省略则新建Position
+	 * @returns 射线与地面平行或地面在镜头背后时为null
+	 */
+	pickGround(ndc: Vector2Like, out = new Position(0, 0, 0)): Position | null {
+		const cam = this.renderCamera;
+		cam.updateMatrixWorld();
+
+		const p = this._pickPoint.set(ndc.x, ndc.y, 0.5).unproject(cam);
+		const dy = p.y - cam.position.y;
+		if (Math.abs(dy) < 1e-6) return null;
+
+		const t = -cam.position.y / dy;
+		if (t <= 0) return null;
+
+		const x = cam.position.x + (p.x - cam.position.x) * t;
+		const z = cam.position.z + (p.z - cam.position.z) * t;
+		// 渲染侧+z朝屏幕内, 与逻辑约定的+z相反, 与VisualBackend的翻转对称
+		return out.set(x, 0, -z);
 	}
 
 	maps = new Map<string, GameMap>();
@@ -113,5 +147,13 @@ export class GameScene {
 
 		this.cameraControlMode = "free";
 		const controls = new OrbitControls(this.renderCamera, this.canvas);
+
+		this.game.InputStack.bottom.keyboard.onKey("F2", k => {
+			let mode = this.cameraControlMode === "free" ? "logic" : "free";
+			this.cameraControlMode = mode as "free" | "logic";
+
+			if (mode === "free") controls.enabled = true;
+			else controls.enabled = false;
+		})
 	}
 }

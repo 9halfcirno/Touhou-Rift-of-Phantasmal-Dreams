@@ -2,7 +2,7 @@ import { GameObject } from "../world/GameObject";
 import { MotionStore } from "../world/MotionStore";
 import { uuid } from "../utils/uuid";
 import { GameScene } from "../core/GameScene";
-import { type GameCamera } from "../core/GameCamera";
+import { GameCamera } from "../core/GameCamera";
 
 /** 地图装饰物的纯数据描述, 几何体由渲染层构建 */
 export type MapDecor = {
@@ -16,9 +16,9 @@ export class GameMap {
 	/**
 	 * 地图自带的相机
 	 *
-	 * 省略时GameScene回退到它的默认相机。地图可通过修改这份数据操控镜头。
+	 * 游戏侧可直接改它的数据, 或用follow/shake/子类化update做镜头效果。
 	 */
-	camera: GameCamera | null = null;
+	camera = new GameCamera();
 
 	uuid = uuid();
 
@@ -35,7 +35,8 @@ export class GameMap {
 		object.map = this;
 
 		this.motion.create(object.uuid);
-		this.motion.set(object.uuid, object.position.x, object.position.y, object.position.z);
+		// 出生即定位: 走teleport才不会在第一个tick从槽位上一个占用者的位置插值飞出
+		this.motion.teleport(object.uuid, object.position.x, object.position.y, object.position.z);
 		this.onObjectAdded?.(object);
 	}
 

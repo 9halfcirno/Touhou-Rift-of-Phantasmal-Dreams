@@ -1,6 +1,5 @@
-import * as THREE from 'three';
-
 import { uuid } from '@engine/utils/uuid.ts';
+import { Vector2 } from '@engine/math/Vector.ts';
 import type { InputStack } from './InputStack.js';
 
 
@@ -186,6 +185,7 @@ class Mouse {
 	}
 
 
+	/** x/y为相对绑定元素的像素坐标(原点左上), 要屏幕[-1,1]用ndc() */
 	get x() {
 		return this._x;
 	}
@@ -257,15 +257,28 @@ class Mouse {
 	}
 
 	updatePos(e: MouseEvent) {
-		let { x: offsetX, y: offsetY, button } = e;
-		let dx = offsetX - this._x;
-		let dy = offsetY - this._y;
+		// 用clientX减去元素原点, offsetX是相对事件target的, 悬到子元素上就会跳位
+		const rect = this.domElement?.getBoundingClientRect();
+		const x = rect ? e.clientX - rect.left : e.clientX;
+		const y = rect ? e.clientY - rect.top : e.clientY;
 
-		this._x = offsetX || 0;
-		this._y = offsetY || 0;
+		this.movement.x = x - this._x;
+		this.movement.y = y - this._y;
 
-		this.movement.x = dx;
-		this.movement.y = dy;
+		this._x = x;
+		this._y = y;
+	}
+
+	/**
+	 * 指针的归一化设备坐标, 原点在视口中心, x向右、y向上, 取值[-1,1]
+	 *
+	 * 只做屏幕换算, 不认识相机与地图; 要拿到地面坐标请交给 GameScene.pickGround。
+	 */
+	ndc(out: Vector2 = new Vector2()): Vector2 {
+		const rect = this.domElement?.getBoundingClientRect();
+		const width = rect?.width || window.innerWidth;
+		const height = rect?.height || window.innerHeight;
+		return out.set((this._x / width) * 2 - 1, -(this._y / height) * 2 + 1);
 	}
 
 	updateBtn(b: number, d: boolean, e?: MouseEvent) {
