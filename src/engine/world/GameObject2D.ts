@@ -1,7 +1,8 @@
 import { GameObject } from "./GameObject";
-import { AnimationAsset, ERROR_ASSET, TextureAsset } from "../media";
+import { AnimationAsset, ERROR_ASSET, TextureAsset, type AnimationKeyframeCallback } from "../media";
 import { EngineError } from "../errors/EngineError";
 import { BlendMode, VisualSource } from "../render/VisualBackend";
+import type { GameMap } from "../maps/GameMap";
 
 /**
  * 带贴图的逻辑对象
@@ -12,6 +13,20 @@ import { BlendMode, VisualSource } from "../render/VisualBackend";
 export class GameObject2D extends GameObject implements VisualSource {
 	private _asset: TextureAsset;
 	private _animation: AnimationAsset | null = null;
+	/** 本对象的关键帧订阅者 */
+	private _keyframeCbs: AnimationKeyframeCallback[] = [];
+	/** 绑定到AnimationAsset上的稳定引用, 便于换动画时精确解绑 */
+	private _boundKeyframe: AnimationKeyframeCallback = (name, frameIndex, clipName) => {
+		this.onAnimationKeyframe(name, frameIndex, clipName);
+		// 快照: 回调中可能增删订阅者
+		for (const cb of this._keyframeCbs.slice()) {
+			try {
+				cb(name, frameIndex, clipName);
+			} catch (e) {
+				console.error(`[GameObject2D:onKeyframe] 处理关键帧 "${name}" 的回调时出现错误`, e);
+			}
+		}
+	};
 
 	blend: BlendMode = "normal";
 	layer = 0;
@@ -35,7 +50,11 @@ export class GameObject2D extends GameObject implements VisualSource {
 		if (value && value.asset !== this._asset) {
 			throw new EngineError("GameObject2D", "动画所属的贴图与当前贴图不一致, 应先设置asset");
 		}
+		if (this._animation === value) return;
+		// 换动画时精确解绑, 否则旧动画的关键帧会继续派发到本对象
+		this._animation?.offKeyframe(this._boundKeyframe);
 		this._animation = value;
+		this._animation?.onKeyframe(this._boundKeyframe);
 	}
 
 	constructor(asset: TextureAsset = ERROR_ASSET, animation: AnimationAsset | null = null) {
@@ -46,5 +65,33 @@ export class GameObject2D extends GameObject implements VisualSource {
 
 	get frameIndex(): number {
 		return this._animation ? this._animation.frameIndex : 0;
+	}
+
+	/**
+	 * 关键帧钩子, 子类可override
+	 */
+	protected onAnimationKeyframe(name: string, frameIndex: number, clipName: string | null): void { }
+
+	/**
+	 * 订阅本对象的关键帧事件
+	 * @returns 取消订阅的函数
+	 */
+	onKeyframe(cb: AnimationKeyframeCallback): () => void {
+		this._keyframeCbs.push(cb);
+		return () => {
+			const i = this._keyframeCbs.indexOf(cb);
+			if (i >= 0) this._keyframeCbs.splice(i, 1);
+		};
+	}
+
+	/**
+	 * 推进自身动画
+	 *
+	 * 放在逻辑对象而非渲染层: 动画推进是逻辑, 且每个对象各持一份播放状态。
+	 */
+	override update(map: GameMap): void {
+		super.update(map);
+		if (this.destroyed) return;
+		this._animation?.update(map.frame);
 	}
 }

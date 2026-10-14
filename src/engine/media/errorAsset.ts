@@ -5,8 +5,8 @@ import { TextureAsset } from "./TextureAsset";
  *
  * 同步生成的品红/黑棋盘格, 因此不存在顶层await, 也不会因为网络失败而拿不到兜底纹理。
  */
-const DEFAULT_SIZE = 4;
-const CELL = 2;
+const DEFAULT_SIZE = 16;
+const CELL = 8;
 
 export function createErrorTexture(width = DEFAULT_SIZE, height = DEFAULT_SIZE): TextureAsset {
 	const data = new ImageData(width, height);
