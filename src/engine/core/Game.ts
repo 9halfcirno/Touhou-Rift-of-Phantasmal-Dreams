@@ -4,10 +4,17 @@ import { RenderSystem } from './RenderSystem.js';
 import { InputStack } from '@engine/input/InputStack.js';
 import { Storage } from '@engine/storage/Storage.js';
 import { Setting } from './Setting.js';
-import { KeyBindManager } from '@engine/input/KeyBindManager.js';
 import { GameScene } from './GameScene.js';
 import { AudioSystem } from '../audio/AudioSystem.js';
 import { EngineError } from '../errors/EngineError.js';
+import { GameInitOptions } from './types.js';
+
+const DEFAULT_OPTIONS: GameInitOptions = {
+	tps: 30,
+	domId: "THGame",
+	aspect: 16 / 9,
+	renderer: "webgl"
+}
 
 /**
  * 游戏入口类
@@ -20,29 +27,36 @@ export class Game {
 	readonly scene: GameScene;
 
 	readonly InputStack: InputStack;
-	readonly KeyBindManager = new KeyBindManager();
 	readonly storage: Storage = new Storage();
 	readonly setting: Setting = new Setting(this.storage);
 	readonly domElement: HTMLDivElement;
 	private _inited: boolean = false;
+	private _options: GameInitOptions;
+
+	aspect: number | "window";
 
 	private _afterTickCallbacks: Array<(ctx: { frame: number; game: Game }) => void> = [];
 	private _afterRenderCallbacks: Array<(ctx: { frame: number; progress: number }) => void> = [];
+	private _onTickCallbacks: Array<(ctx: { frame: number; game: Game }) => void> = [];
 
-	constructor() {
+	constructor(options: GameInitOptions = {}) {
+		options = Object.assign(DEFAULT_OPTIONS, options);
+		this._options = options;
+
+		this.aspect = options.aspect || 16 / 9;
+
 		this.domElement = document.createElement('div');
-		let domId = `THGame`;
+		let domId = options?.domId ?? `THGame`;
 		this.domElement.id = domId;
 		this.domElement.style.position = "relative";
 
 
 		this.InputStack = new InputStack(this.domElement);
-		this.KeyBindManager.connect(this.InputStack.bottom)
 
-		this.TickSystem = new TickSystem({ tps: 25 });
+		this.TickSystem = new TickSystem({ tps: options.tps || 30 });
 		this.RenderSystem = new RenderSystem();
 
-		this.scene = new GameScene(this);
+		this.scene = new GameScene(this, { renderer: options.renderer ?? "webgl" });
 		this.domElement.append(this.scene.canvas);
 
 
@@ -57,7 +71,6 @@ export class Game {
 		await this.scene.init();
 
 		await this.storage.init();
-		await this.setting.load(`setting.main`);
 
 		this.updateGameSize();
 
@@ -81,8 +94,12 @@ export class Game {
 	}
 
 	private tick(): void {
+		for (const f of this._onTickCallbacks) {
+			f?.({ frame: this.TickSystem.frame, game: this });
+		}
+
 		this.scene.update();
-		
+
 		for (const f of this._afterTickCallbacks) {
 			f?.({ frame: this.TickSystem.frame, game: this });
 		}
@@ -90,6 +107,10 @@ export class Game {
 
 	afterTick(f: (ctx: { frame: number; game: Game }) => void): void {
 		this._afterTickCallbacks.push(f);
+	}
+
+	onTick(fn: (ctx: { frame: number; game: Game }) => void) {
+		this._onTickCallbacks.push(fn);
 	}
 
 	startRender(): void {
@@ -125,29 +146,35 @@ export class Game {
 		// 浏览器只认用户手势, 手势之前音频上下文是suspended、整个图都哑火(流式模式同样, 因为元素输出被接进了图)
 		window.addEventListener("pointerdown", () => void this.AudioSystem.unlock(), { once: true });
 		this.InputStack.bottom.keyboard.onKey("all", () => void this.AudioSystem.unlock());
-
-		this.setting.onChange("window.full_screen", (s) => {
-			if (s.value === true) {
-				this.domElement.requestFullscreen();
-			} else document.fullscreenElement ?? document.exitFullscreen();
-		})
 	}
 
-	updateGameSize() {
+	get fullScreen() {
+		return document.fullscreenElement === this.domElement;
+	}
+
+	enterFullScreen() {
+		if (!this.fullScreen) this.domElement.requestFullscreen();
+	}
+
+	exitFullScreen() {
+		if (this.fullScreen) document.exitFullscreen();
+	}
+
+	updateGameSize(aspect: number | "window" = this.aspect) {
+		this.aspect = aspect;
 		const maxWidth = window.innerWidth;
 		const maxHeight = window.innerHeight;
-		let stageAspect = this.setting.get("window.aspect") || "window";
-		if (stageAspect === "window" || this.setting.get("window.full_screen"))
-			stageAspect = window.innerWidth / window.innerHeight;
-		else stageAspect = stageAspect as number;
+		if (aspect === "window" || this.fullScreen)
+			aspect = window.innerWidth / window.innerHeight;
+		else aspect = aspect as number;
 
 		let stageWidth: number, stageHeight: number;
-		if (maxWidth / maxHeight > stageAspect) {
+		if (maxWidth / maxHeight > aspect) {
 			stageHeight = maxHeight;
-			stageWidth = maxHeight * stageAspect;
+			stageWidth = maxHeight * aspect;
 		} else {
 			stageWidth = maxWidth;
-			stageHeight = maxWidth / stageAspect;
+			stageHeight = maxWidth / aspect;
 		}
 
 		this.domElement.style.width = `${stageWidth}px`;
@@ -164,9 +191,9 @@ export class Game {
 		globalVar?: boolean;
 	} = {}) {
 		if (opts.console && window.navigator.platform !== "Win32") await import("eruda").then((module) => module.default.init())
-		
+
 		opts.scene && this.scene.$debug();
-		
+
 		if (opts.debugDiv) {
 			let debugDiv = document.createElement("div");
 			debugDiv.id = `${this.domElement.id}-debug`;

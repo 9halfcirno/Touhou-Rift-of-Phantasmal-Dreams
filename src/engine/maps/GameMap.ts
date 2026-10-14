@@ -22,6 +22,9 @@ export class GameMap {
 
 	uuid = uuid();
 
+	/** 当前逻辑帧号, 由GameScene每tick写入; 对象据此驱动自身动画等自更新 */
+	frame = 0;
+
 	onObjectAdded: ((obj: GameObject) => void) | null = null;
 	onObjectRemoved: ((obj: GameObject) => void) | null = null;
 

@@ -9,7 +9,9 @@ export class GameSceneRenderer {
 	readonly composer: EffectComposer | null = null;
 	private renderPass: RenderPass | null = null;
 
-	resolution: number = 1;
+	_resolution: number = 1;
+	_width: number = 0;
+	_height: number = 0;
 
 	private _scene: THREE.Scene;
 	private _camera: THREE.Camera;
@@ -40,12 +42,22 @@ export class GameSceneRenderer {
 		if (this.renderer instanceof WebGPURenderer) await this.renderer.init()
 	}
 
-	setSize(w: number, h: number, resolution: number = this.resolution) {
+	setSize(w: number, h: number, resolution: number = this._resolution) {
+		this._width = w; this._height = h;
 		this.composer && this.composer.setSize(w * resolution, h * resolution);
 
 		this.renderer.setSize(w * resolution, h * resolution, false);
 		this.renderer.domElement.style.width = "100%";
 		this.renderer.domElement.style.height = "100%";
+	}
+
+	set resolution(v: number) {
+		this._resolution = v;
+		this.setSize(this._width, this._height, v);
+	}
+
+	get resolution() {
+		return this._resolution;
 	}
 
 	usePass(pass: Pass) {

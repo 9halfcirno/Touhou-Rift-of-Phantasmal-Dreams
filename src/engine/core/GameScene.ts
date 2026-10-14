@@ -9,12 +9,13 @@ import { MapRenderLayer } from "../render/MapRenderLayer";
 import { GameCamera } from "./GameCamera";
 import { Position } from "../math/Position";
 import { type Vector2Like } from "../math/types";
+import { GameSceneInitOptions } from "./types";
 
 export class GameScene {
 	scene = new Scene();
 	/** 全场唯一的渲染相机, 只由逻辑相机镜像驱动 */
 	renderCamera = new PerspectiveCamera(64, 1 / 1, 0.1, 1000);
-	renderer = new GameSceneRenderer(this.scene, this.renderCamera, true);
+	renderer: GameSceneRenderer;
 	renderLayer = new MapRenderLayer(new LayeredVisualBackend());
 
 	/** 尚未进入任何地图时使用的相机 */
@@ -25,8 +26,9 @@ export class GameScene {
 	canvas: HTMLCanvasElement;
 	game: Game;
 
-	constructor(game: Game) {
+	constructor(game: Game, options: GameSceneInitOptions) {
 		this.game = game;
+		this.renderer = new GameSceneRenderer(this.scene, this.renderCamera, options.renderer === "webgpu");
 		this.canvas = this.renderer.domElement;
 	}
 
@@ -46,8 +48,12 @@ export class GameScene {
 	update() {
 		const camera = this.activeCamera;
 		camera.snapshot();
-		this.currentMap?.update();
-		camera.update(this.currentMap);
+		const map = this.currentMap;
+		if (map) {
+			map.frame = this.game.TickSystem.frame;
+			map.update();
+		}
+		camera.update(map);
 	}
 
 	render(alpha: number) {
