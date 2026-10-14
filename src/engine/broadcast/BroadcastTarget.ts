@@ -39,11 +39,16 @@ export class BroadcastTarget {
 			if (stage !== "handle") {
 				const cbs = stage === 'before' ? this._bCbs : this._aCbs;
 				const list = cbs.get(broadcast.id);
-				for (const cb of list ?? []) {
-					if (broadcast.canceled) break;
-					cb.fn(broadcast);
-					if (cb.once) {
-						list?.splice(list.indexOf(cb), 1);
+				if (list) {
+					// 快照后遍历: once监听器会在回调里把自己从原数组移除,
+					// 直接遍历原数组会跳过被移除元素的后一个
+					for (const cb of list.slice()) {
+						if (broadcast.canceled) break;
+						cb.fn(broadcast);
+						if (cb.once) {
+							const i = list.indexOf(cb);
+							if (i >= 0) list.splice(i, 1);
+						}
 					}
 				}
 			} else {
