@@ -27,13 +27,13 @@ export class Game {
 	readonly scene: GameScene;
 
 	readonly InputStack: InputStack;
-	readonly storage: Storage = new Storage();
-	readonly setting: Setting = new Setting(this.storage);
+	readonly storage: Storage;
+	readonly setting: Setting;
 	readonly domElement: HTMLDivElement;
 	private _inited: boolean = false;
 	private _options: GameInitOptions;
 
-	aspect: number | "window";
+	_aspect: number | "window";
 
 	private _afterTickCallbacks: Array<(ctx: { frame: number; game: Game }) => void> = [];
 	private _afterRenderCallbacks: Array<(ctx: { frame: number; progress: number }) => void> = [];
@@ -43,13 +43,16 @@ export class Game {
 		options = Object.assign(DEFAULT_OPTIONS, options);
 		this._options = options;
 
-		this.aspect = options.aspect || 16 / 9;
+		this._aspect = options.aspect || 16 / 9;
 
 		this.domElement = document.createElement('div');
 		let domId = options?.domId ?? `THGame`;
 		this.domElement.id = domId;
 		this.domElement.style.position = "relative";
 
+		this.storage = new Storage();
+
+		this.setting = new Setting(this.storage);
 
 		this.InputStack = new InputStack(this.domElement);
 
@@ -70,7 +73,7 @@ export class Game {
 
 		await this.scene.init();
 
-		await this.storage.init();
+		await this.storage.init(this._options.storageBackends || []);
 
 		this.updateGameSize();
 
@@ -160,8 +163,8 @@ export class Game {
 		if (this.fullScreen) document.exitFullscreen();
 	}
 
-	updateGameSize(aspect: number | "window" = this.aspect) {
-		this.aspect = aspect;
+	updateGameSize(aspect: number | "window" = this._aspect) {
+		this._aspect = aspect;
 		const maxWidth = window.innerWidth;
 		const maxHeight = window.innerHeight;
 		if (aspect === "window" || this.fullScreen)

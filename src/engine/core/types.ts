@@ -1,3 +1,5 @@
+import { BackendCtor } from "../storage/Storage";
+
 export type GameInitOptions = {
   /** 游戏DOM元素id */
   domId?: string;
@@ -7,6 +9,8 @@ export type GameInitOptions = {
   renderer?: "webgl" | "webgpu";
   /** 游戏每秒tick次数 */
   tps?: number;
+  /** 额外的存储后端 */
+  storageBackends?: BackendCtor[]
 }
 
 export type GameSceneInitOptions = {

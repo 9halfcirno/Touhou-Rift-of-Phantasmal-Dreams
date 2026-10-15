@@ -1,25 +1,29 @@
 import { StorageBackend } from "./Backend";
 import { LocalStorage } from "./LocalStorageBackend";
 import { MemoryStorage } from "./MemoryBackend";
-import { NeuFileSystemBackend } from "./NeuStorageBackend";
 
-let backends = [
-	NeuFileSystemBackend,
+export type BackendCtor = {
+	new(): StorageBackend;
+	available(): boolean;
+  };
+
+let BACKENDS = [
 	LocalStorage,
 	MemoryStorage
 ]
 
-export class Storage extends EventTarget {
+export class Storage {
 	backend: StorageBackend | null = null;
 	constructor() {
-		super();
 	}
 
 	/**
-	 * 
+	 * 检查储存可用性并初始化储存后端
+	 * @param [backends=[]] 自定义的持久化存储后端
 	 * @returns 返回是否为持久化存储后端
 	 */
-	async init(): Promise<boolean> {
+	async init(backends: (BackendCtor)[] = []): Promise<boolean> {
+		backends.push(...BACKENDS)
 		let usable: ({ new(): StorageBackend; available(): boolean }) | null = null;
 		for (let b of backends) {
 			if (b.available() === true) {
