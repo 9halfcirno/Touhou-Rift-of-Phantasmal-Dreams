@@ -30,7 +30,7 @@ export class GameObject2D extends GameObject implements VisualSource {
 
 	blend: BlendMode = "normal";
 	layer = 0;
-	readonly instanced = false;
+	readonly instanced: boolean = false;
 
 	/** 当前贴图, 赋值即换贴图; 不属于新贴图的动画会被自动丢弃 */
 	get asset(): TextureAsset {
@@ -63,6 +63,15 @@ export class GameObject2D extends GameObject implements VisualSource {
 		this.animation = animation;
 	}
 
+	/**
+	 * 当前显示帧(图集全局索引)
+	 *
+	 * 只读: 动画对象由自己的AnimationAsset推进。
+	 * 需要静态选帧(如实例化对象从图集里挑子纹理)时, 在自己的子类里
+	 * override本getter, 用自定义字段决定返回值:
+	 *   override get frameIndex() { return this.tile }
+	 * 一旦override, 就必须走字段而不是赋值 —— getter/setter是不对称的。
+	 */
 	get frameIndex(): number {
 		return this._animation ? this._animation.frameIndex : 0;
 	}

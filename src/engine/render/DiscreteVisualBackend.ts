@@ -67,6 +67,9 @@ export class DiscreteVisualBackend implements VisualBackend {
 
 		const mesh = new Mesh(UNIT_PLANE, material);
 		mesh.rotation.x = SPRITE_TILT_X;
+		// 与InstancedVisualBackend保持一致。离散对象数量少, 剔除本省不下什么;
+		// 关掉是避免将来按对象换几何体时不慎引入误剔(包围球是几何体级的, 被所有mesh共用)。
+		mesh.frustumCulled = false;
 		this.group?.add(mesh);
 
 		this.entries.set(id, { mesh, material, tex, asset: source.asset, source });

@@ -135,6 +135,8 @@ export class AnimationAsset {
 	 *
 	 * 改帧的唯一入口: 初始化/推进/回卷三条路径全部收敛到这里,
 	 * 关键帧事件才不会漏发或与帧错位。
+	 * @param index 帧在动画内的序号(cursor), 不是图集全局索引
+	 * @param tick 当前逻辑帧号, 作为下一帧的计时基准
 	 */
 	private applyFrame(index: number, tick: number) {
 		const clip = this.current;
