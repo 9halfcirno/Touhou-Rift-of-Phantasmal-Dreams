@@ -12,13 +12,13 @@
   },
   "devDependencies": {
     "@types/node": "^25.9.1",
-    "@types/three": "^0.171.0",
+    "@types/three": "^0.182.0",
     "eruda": "^3.4.3",
     "typescript": "^5.7.0",
     "vite": "^6.0.0"
   },
   "dependencies": {
     "@neutralinojs/lib": "^6.8.0",
-    "three": "^0.185.1"
+    "three": "^0.182.0"
   }
 }

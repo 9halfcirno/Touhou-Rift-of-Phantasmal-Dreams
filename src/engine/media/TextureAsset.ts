@@ -31,16 +31,16 @@ export class TextureAsset {
 	/** 释放图像数据占用的内存, GPU句柄由渲染层自行销毁 */
 	release(): void {
 		const data = this.data;
-		if (data instanceof Image) {
+		if (typeof Image !== 'undefined' && data instanceof Image) {
 			data.onload = null;
 			data.onerror = null;
 			data.src = '';
-		} else if (data instanceof ImageBitmap) {
+		} else if (typeof ImageBitmap !== 'undefined' && data instanceof ImageBitmap) {
 			data.close();
-		} else if (data instanceof HTMLCanvasElement) {
+		} else if (typeof HTMLCanvasElement !== 'undefined' && data instanceof HTMLCanvasElement) {
 			data.width = 0;
 			data.height = 0;
-		} else if (data instanceof HTMLVideoElement) {
+		} else if (typeof HTMLVideoElement !== 'undefined' && data instanceof HTMLVideoElement) {
 			data.pause();
 			data.onload = null;
 			data.onerror = null;

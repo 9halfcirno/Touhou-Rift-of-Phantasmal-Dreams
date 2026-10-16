@@ -169,7 +169,9 @@ export class InstancedVisualBackend implements VisualBackend {
 		material.colorNode = texture(glTex, uv().mul(aUvRect.zw).add(aUvRect.xy)).mul(aColor);
 
 		const mesh = new InstancedMesh(geometry, material, capacity);
-		mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+		// instanceMatrix保持StaticDrawUsage: three 0.182的InstanceNode在count>1000时把矩阵
+		// 转成interleaved属性, 且只在usage非Dynamic时同步其version。这里靠needsUpdate整段重传,
+		// 设成Dynamic会让GPU缓冲停在首次上传, 实例永远留在出生位置。
 		mesh.frustumCulled = false;
 		mesh.count = 0;
 		mesh.renderOrder = source.layer;
