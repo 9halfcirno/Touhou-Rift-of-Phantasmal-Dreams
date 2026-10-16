@@ -9,7 +9,6 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, 'src'),
       '@engine': path.resolve(__dirname, 'src/engine'),
-      '@storage': path.resolve(__dirname, 'src/engine/storage'),
     },
   },
 
@@ -23,7 +22,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     // 构建前应该neu create project
-    outDir: './project/resources/',
+    outDir: './dist/',
     assetsDir: 'src',
     chunkSizeWarningLimit: 500
   },
