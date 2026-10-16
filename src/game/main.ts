@@ -16,7 +16,7 @@ const game = new Game({
 	tps: 30,
 	aspect: 16 / 9,
 	domId: "Touhou-RPD",
-	renderer: "webgl",
+	renderer: "webgpu",
 	storageBackends: [NeuFileSystemBackend]
 })
 
@@ -124,9 +124,10 @@ npcAnim.switch("idle_down")
 const npc = new NPC({
 	asset: asset,
 	animation: npcAnim,
-	speed: 1
+	speed: 0.4
 })
 map.add(npc);
+let npcControls = new PlayerControls(npc);
 
 
 let shootT = 0;
@@ -134,6 +135,7 @@ const cooldown = 4;
 
 game.onTick(() => {
 	controls.update(game);
+	npcControls.update(game);
 
 	if (game.InputStack.bottom.mouse.button("left").down) {
 		if (game.TickSystem.frame - shootT < cooldown) return;
@@ -143,6 +145,10 @@ game.onTick(() => {
 			b.teleport(player);
 			map.add(b);
 			shootT = game.TickSystem.frame;
+			{let b = createBullet(target);
+			b.teleport(npc);
+			map.add(b);
+			shootT = game.TickSystem.frame;}
 		}
 	}
 

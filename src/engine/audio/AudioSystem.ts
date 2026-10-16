@@ -44,13 +44,22 @@ class GameAudioListener extends AudioListener {
 		_forward.set(0, 0, -1).applyQuaternion(_quaternion);
 		_up.set(0, 1, 0).applyQuaternion(_quaternion);
 
-		const listener = this.context.listener;
-		if (!listener.positionX) {
-			listener.setPosition(_position.x, _position.y, _position.z);
-			listener.setOrientation(
-				_forward.x, _forward.y, _forward.z,
-				_up.x, _up.y, _up.z
-			);
+		const ctx = this.context;
+		if (!ctx) return;
+
+		const listener = ctx.listener;
+
+		// 双重保险：不仅防 listener 为空，也防 positionX 不存在
+		if (!listener || !listener.positionX || typeof listener.positionX.linearRampToValueAtTime !== 'function') {
+			if (listener && typeof listener.setPosition === 'function') {
+				listener.setPosition(_position.x, _position.y, _position.z);
+				if (typeof listener.setOrientation === 'function') {
+					listener.setOrientation(
+						_forward.x, _forward.y, _forward.z,
+						_up.x, _up.y, _up.z
+					);
+				}
+			}
 			return;
 		}
 

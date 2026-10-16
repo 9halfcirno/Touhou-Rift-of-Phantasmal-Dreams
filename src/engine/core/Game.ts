@@ -59,14 +59,17 @@ export class Game {
 		this.TickSystem = new TickSystem({ tps: options.tps || 30 });
 		this.RenderSystem = new RenderSystem();
 
-		this.scene = new GameScene(this, { renderer: options.renderer ?? "webgl" });
-		this.domElement.append(this.scene.canvas);
+		this.scene = new GameScene(this, {
+			renderer: options.renderer ?? "webgl",
+			canvas: options.canvas
+		});
+		this.domElement.appendChild(this.scene.canvas);
 
 
 		this._bindEvents();
 	}
 
-	async init() {
+	async init() {		
 		if (this._inited) {
 			console.error(`[Game.init] 已经初始化, 无需再次调用该方法`)
 		}
@@ -207,7 +210,7 @@ export class Game {
 			debugDiv.style.fontSize = `16%`;
 			debugDiv.style.backgroundColor = "white";
 			debugDiv.style.padding = "5px";
-			this.domElement.append(debugDiv);
+			this.domElement.appendChild(debugDiv);
 		}
 
 		if (opts.globalVar) {
@@ -225,12 +228,12 @@ export class Game {
 				const statsTps = new Stats();
 				statsTps.showPanel(0);
 				statsTps.dom.style.cssText = `position:fixed;top:0;right:0;left:auto;z-index:10000`;
-				this.domElement.append(statsTps.dom);
+				this.domElement.appendChild(statsTps.dom);
 
 				const statsFps = new Stats();
 				statsFps.showPanel(0);
 				statsFps.dom.style.cssText = 'position:fixed;top:0;left:0;z-index:10000';
-				this.domElement.append(statsFps.dom);
+				this.domElement.appendChild(statsFps.dom);
 				this.afterRender(() => {
 					statsFps.update();
 				});
@@ -248,7 +251,7 @@ export class Game {
 
 		let div = document.querySelector(`#${this.domElement.id}-debug`);
 		if (div) {
-			div.append(span);
+			div.appendChild(span);
 		}
 
 		const update = () => {

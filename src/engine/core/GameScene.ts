@@ -28,7 +28,13 @@ export class GameScene {
 
 	constructor(game: Game, options: GameSceneInitOptions) {
 		this.game = game;
-		this.renderer = new GameSceneRenderer(this.scene, this.renderCamera, options.renderer === "webgpu");
+		this.renderer = new GameSceneRenderer({
+			scene: this.scene,
+			camera: this.renderCamera,
+			useWebGPU: options.renderer === "webgpu",
+			canvas: options.canvas,
+			antialias: options.antialias || true
+		});
 		this.canvas = this.renderer.domElement;
 	}
 
