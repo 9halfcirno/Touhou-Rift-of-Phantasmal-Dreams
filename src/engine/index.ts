@@ -5,10 +5,6 @@ export { TickSystem } from './core/TickSystem.js';
 export { RenderSystem } from './core/RenderSystem.js';
 export { Setting } from "./core/Setting.ts";
 
-
-// ─── 资源 ───────────────────────────────────────
-export { THID } from './protocol/THID.js';
-
 // --- 存储 ---------------------------------------
 export { Storage } from "./storage/index.ts";
 
@@ -17,6 +13,5 @@ export { uuid } from './utils/uuid.ts';
 
 // ─── 输入 ───────────────────────────────────────
 export {
-  InputLayer,
-  KeyBindManager
+  InputLayer
 } from './input/index.js';
